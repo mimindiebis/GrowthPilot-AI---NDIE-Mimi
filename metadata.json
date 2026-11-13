@@ -1,0 +1,8 @@
+{
+  "name": "GrowthPilot AI",
+  "description": "Think Growth. Powered by AI. Plateforme de Growth Marketing IA conçue avec une vision féminine pour les dirigeantes, responsables marketing et PME B2B.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
