@@ -11,6 +11,8 @@ import {
   Users,
 } from 'lucide-react';
 import { BrandMark } from './BrandMark';
+import heroOrbitImg from '../assets/images/hero_orbit_soft_lilac_1794565909993.jpg';
+import brandStoryOrbitImg from '../assets/images/brand_story_orbit_editorial_1794565911151.jpg';
 
 interface BrandStoryPageProps {
   onBackToLanding: () => void;
@@ -141,7 +143,7 @@ export function BrandStoryPage({
                 <div className="overflow-hidden rounded-[20px] border border-[#D9DCEB] bg-white shadow-(--shadow-soft) aspect-[4/3]">
                   {!heroOrbitFailed ? (
                     <img
-                      src="/src/assets/images/hero_orbit_soft_lilac_1794565909993.jpg"
+                      src={heroOrbitImg}
                       alt="Illustration 3D Orbit translucide lilas représentant la clarté et la croissance"
                       referrerPolicy="no-referrer"
                       onError={() => setHeroOrbitFailed(true)}
@@ -199,7 +201,7 @@ export function BrandStoryPage({
                 <div className="overflow-hidden rounded-[14px] aspect-[4/3] bg-white">
                   {!constatImgFailed ? (
                     <img
-                      src="/src/assets/images/brand_story_orbit_editorial_1794565911151.jpg"
+                      src={brandStoryOrbitImg}
                       alt="Composition sculpturale en verre dépoli lavande illustrant la structuration stratégique"
                       referrerPolicy="no-referrer"
                       onError={() => setConstatImgFailed(true)}

@@ -33,6 +33,8 @@ import { AccompanimentConfigurator } from './AccompanimentConfigurator';
 import { BrandMark, OrbitLoader } from './BrandMark';
 import { CommercialCatalogSection } from './CommercialCatalogSection';
 import { OfficeMapSection } from './OfficeMapSection';
+import heroOrbitImg from '../assets/images/hero_orbit_soft_lilac_1794565909993.jpg';
+import brandStoryOrbitImg from '../assets/images/brand_story_orbit_editorial_1794565911151.jpg';
 
 export type LandingPageId = Extract<
   SitePageId,
@@ -397,7 +399,7 @@ export function LandingSection({
                     <div className="overflow-hidden rounded-[20px] border border-[#D9DCEB] bg-white shadow-(--shadow-soft) aspect-[4/3]">
                       {!orbitImageFailed ? (
                         <img
-                          src="/src/assets/images/hero_orbit_soft_lilac_1794565909993.jpg"
+                          src={heroOrbitImg}
                           alt="Symbole 3D Orbit en verre dépoli lilas symbolisant la synergie entre données, intelligence artificielle et croissance"
                           referrerPolicy="no-referrer"
                           onError={() => setOrbitImageFailed(true)}
@@ -880,7 +882,7 @@ export function LandingSection({
                   <div className="overflow-hidden rounded-[20px] border border-[#D9DCEB] bg-white shadow-(--shadow-soft) aspect-[4/3]">
                     {!storyImageFailed ? (
                       <img
-                        src="/src/assets/images/brand_story_orbit_editorial_1794565911151.jpg"
+                        src={brandStoryOrbitImg}
                         alt="Sculpture Orbit translucide lilas représentant la clarté stratégique de GrowthPilot AI"
                         referrerPolicy="no-referrer"
                         onError={() => setStoryImageFailed(true)}
