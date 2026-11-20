@@ -8,6 +8,7 @@ import { WorkspaceView } from './components/WorkspaceView';
 import type { WorkspaceTab } from './components/WorkspaceView';
 import { BrandStoryPage } from './components/BrandStoryPage';
 import { AdminDashboard } from './components/AdminDashboard';
+import { OfficeMapSection } from './components/OfficeMapSection';
 import { resolvePageFromHash, SITE_PAGES } from './types/navigation';
 import type { SitePageId } from './types/navigation';
 import { AccompanimentModal } from './components/AccompanimentModal';
@@ -349,7 +350,6 @@ export default function App() {
             savedWorkspace={workspace}
             isGenerating={isGenerating}
             error={error}
-            hasMapsApiKey={Boolean(MAPS_API_KEY)}
             catalogServices={catalogServices}
             consultingOffers={consultingOffers}
             commercialSettings={commercialSettings}
@@ -390,6 +390,12 @@ export default function App() {
       )}
 
       <footer className="border-t border-[#D9DCEB] bg-white text-[#5E5570]">
+        {/* Bureaux à Paris, horaires et carte interactive dans le footer */}
+        <OfficeMapSection
+          onOpenExpertModal={() => setExpertModalOpen(true)}
+          hasMapsApiKey={Boolean(MAPS_API_KEY)}
+        />
+
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
             <div className="md:col-span-5 space-y-3">
@@ -494,7 +500,11 @@ export default function App() {
                 <li>
                   <button
                     type="button"
-                    onClick={() => navigateToPage('bureaux')}
+                    onClick={() =>
+                      document
+                        .getElementById('rencontre')
+                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                    }
                     className="hover:text-[#5B48B6] transition-colors text-left"
                   >
                     210 Avenue de Versailles, 75016 Paris

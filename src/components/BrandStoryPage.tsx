@@ -139,21 +139,43 @@ export function BrandStoryPage({
             </div>
 
             <div className="lg:col-span-5">
-              <div className="mx-auto max-w-md animate-gentle-float">
-                <div className="overflow-hidden rounded-[20px] border border-[#D9DCEB] bg-white shadow-(--shadow-soft) aspect-[4/3]">
+              <div className="relative mx-auto aspect-square w-full max-w-[350px] flex items-center justify-center group">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-3 rounded-full bg-gradient-to-tr from-[#B7A9E8]/45 to-[#E8E2F5]/75 blur-2xl gp-aura-pulse"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-full border border-[#B7A9E8]/65 gp-orbit-image-spin"
+                >
+                  <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-3 w-3 rounded-full bg-[#8270D8] shadow-xs" />
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-3 rounded-full border border-[#8270D8]/35 gp-ring-spin-ccw"
+                >
+                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full bg-[#B7A9E8]" />
+                </div>
+                <div className="relative h-[82%] w-[82%] overflow-hidden rounded-full border-2 border-white/90 bg-white shadow-(--shadow-soft)">
                   {!heroOrbitFailed ? (
-                    <img
-                      src={heroOrbitImg}
-                      alt="Illustration 3D Orbit translucide lilas représentant la clarté et la croissance"
-                      referrerPolicy="no-referrer"
-                      onError={() => setHeroOrbitFailed(true)}
-                      className="h-full w-full object-cover"
-                    />
+                    <div className="h-full w-full gp-orbit-image-spin">
+                      <img
+                        src={heroOrbitImg}
+                        alt="Illustration 3D Orbit translucide lilas représentant la clarté et la croissance"
+                        referrerPolicy="no-referrer"
+                        onError={() => setHeroOrbitFailed(true)}
+                        className="h-full w-full object-cover scale-[1.32]"
+                      />
+                    </div>
                   ) : (
                     <div className="flex h-full w-full items-center justify-center bg-[#E8E2F5]/40 p-8">
-                      <BrandMark className="h-20 w-20 animate-slow-orbit" variant="lilac" />
+                      <BrandMark className="h-24 w-24" variant="lilac" />
                     </div>
                   )}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle,transparent_54%,rgba(232,226,245,0.42)_84%,rgba(247,245,250,0.92)_100%)]"
+                  />
                 </div>
               </div>
             </div>
@@ -197,15 +219,15 @@ export function BrandStoryPage({
             </div>
 
             <div className="lg:col-span-5">
-              <div className="overflow-hidden rounded-[20px] border border-[#D9DCEB] bg-[#F7F5FA] p-3 shadow-(--shadow-soft)">
-                <div className="overflow-hidden rounded-[14px] aspect-[4/3] bg-white">
+              <div className="animate-gentle-float group overflow-hidden rounded-[20px] border border-[#D9DCEB] bg-[#F7F5FA] p-3 shadow-(--shadow-soft)">
+                <div className="overflow-hidden rounded-[14px] aspect-[4/3] bg-white gp-glass-sheen">
                   {!constatImgFailed ? (
                     <img
                       src={brandStoryOrbitImg}
                       alt="Composition sculpturale en verre dépoli lavande illustrant la structuration stratégique"
                       referrerPolicy="no-referrer"
                       onError={() => setConstatImgFailed(true)}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover gp-orbit-image-motion transition-transform duration-700 ease-out group-hover:scale-[1.08]"
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center bg-[#E8E2F5]/35">
@@ -243,7 +265,7 @@ export function BrandStoryPage({
                       alt="Portrait professionnel en noir et blanc de la fondatrice de GrowthPilot AI"
                       decoding="async"
                       onError={() => setFounderImgFailed(true)}
-                      className="w-full aspect-square rounded-[14px] object-cover object-top"
+                      className="w-full aspect-square rounded-[14px] object-cover object-top transition-transform duration-700 ease-out hover:scale-[1.03]"
                     />
                   ) : (
                     <div className="flex aspect-square w-full items-center justify-center rounded-[14px] bg-[#F7F5FA]">

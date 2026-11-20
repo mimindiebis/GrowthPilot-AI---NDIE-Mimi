@@ -297,7 +297,7 @@ export function OfficeMapSection({
   return (
     <section
       id="rencontre"
-      className="bg-[#E8E2F5]/35 py-16 lg:py-22 border-b border-[#D9DCEB]"
+      className="bg-[#E8E2F5]/30 py-14 lg:py-16 border-b border-[#D9DCEB]"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">

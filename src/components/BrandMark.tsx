@@ -5,9 +5,14 @@ export type BrandMarkVariant = 'lilac' | 'light' | 'dark' | 'mono';
 interface BrandMarkProps {
   className?: string;
   variant?: BrandMarkVariant;
+  animated?: boolean;
 }
 
-export function BrandMark({ className = 'h-8 w-8', variant = 'lilac' }: BrandMarkProps) {
+export function BrandMark({
+  className = 'h-8 w-8',
+  variant = 'lilac',
+  animated = true,
+}: BrandMarkProps) {
   const uid = useId().replace(/:/g, '');
 
   const palette = {
@@ -17,6 +22,8 @@ export function BrandMark({ className = 'h-8 w-8', variant = 'lilac' }: BrandMar
       coreStart: '#B7A9E8',
       coreEnd: '#30283E',
       highlight: '#FFFFFF',
+      nodePrimary: '#8270D8',
+      nodeSecondary: '#B7A9E8',
     },
     light: {
       ringPrimary: '#B7A9E8',
@@ -24,6 +31,8 @@ export function BrandMark({ className = 'h-8 w-8', variant = 'lilac' }: BrandMar
       coreStart: '#FFFFFF',
       coreEnd: '#B7A9E8',
       highlight: '#FFFFFF',
+      nodePrimary: '#FFFFFF',
+      nodeSecondary: '#B7A9E8',
     },
     dark: {
       ringPrimary: '#30283E',
@@ -31,6 +40,8 @@ export function BrandMark({ className = 'h-8 w-8', variant = 'lilac' }: BrandMar
       coreStart: '#8270D8',
       coreEnd: '#30283E',
       highlight: '#F7F5FA',
+      nodePrimary: '#8270D8',
+      nodeSecondary: '#30283E',
     },
     mono: {
       ringPrimary: 'currentColor',
@@ -38,6 +49,8 @@ export function BrandMark({ className = 'h-8 w-8', variant = 'lilac' }: BrandMar
       coreStart: 'currentColor',
       coreEnd: 'currentColor',
       highlight: '#FFFFFF',
+      nodePrimary: 'currentColor',
+      nodeSecondary: 'currentColor',
     },
   }[variant];
 
@@ -58,36 +71,58 @@ export function BrandMark({ className = 'h-8 w-8', variant = 'lilac' }: BrandMar
         </radialGradient>
       </defs>
 
-      {/* Anneau orbital secondaire incliné */}
-      <ellipse
-        cx="20"
-        cy="20"
-        rx="15.5"
-        ry="7.4"
-        transform="rotate(32 20 20)"
-        stroke={palette.ringSecondary}
-        strokeWidth="1.7"
-        strokeOpacity={variant === 'mono' ? '0.45' : '0.85'}
-      />
+      {/* Anneau orbital secondaire incliné + satellite opposé */}
+      <g className={animated ? 'gp-logo-ring-secondary' : undefined}>
+        <ellipse
+          cx="20"
+          cy="20"
+          rx="15.5"
+          ry="7.4"
+          transform="rotate(32 20 20)"
+          stroke={palette.ringSecondary}
+          strokeWidth="1.7"
+          strokeOpacity={variant === 'mono' ? '0.45' : '0.85'}
+        />
+        {variant !== 'mono' && (
+          <circle
+            cx="4.5"
+            cy="20"
+            r="1.15"
+            transform="rotate(32 20 20)"
+            fill={palette.nodeSecondary}
+          />
+        )}
+      </g>
 
-      {/* Anneau orbital principal incliné */}
-      <ellipse
-        cx="20"
-        cy="20"
-        rx="15.5"
-        ry="7.4"
-        transform="rotate(-32 20 20)"
-        stroke={palette.ringPrimary}
-        strokeWidth="2"
-      />
+      {/* Anneau orbital principal incliné + satellite lumineux */}
+      <g className={animated ? 'gp-logo-ring-primary' : undefined}>
+        <ellipse
+          cx="20"
+          cy="20"
+          rx="15.5"
+          ry="7.4"
+          transform="rotate(-32 20 20)"
+          stroke={palette.ringPrimary}
+          strokeWidth="2"
+        />
+        {variant !== 'mono' && (
+          <circle
+            cx="35.5"
+            cy="20"
+            r="1.45"
+            transform="rotate(-32 20 20)"
+            fill={palette.nodePrimary}
+          />
+        )}
+      </g>
 
-      {/* Noyau central sphérique */}
-      <circle cx="20" cy="20" r="5.5" fill={`url(#${gradId})`} />
-
-      {/* Reflet doux sur la sphère */}
-      {variant !== 'mono' && (
-        <circle cx="18.3" cy="18.1" r="1.4" fill={palette.highlight} fillOpacity="0.72" />
-      )}
+      {/* Noyau central sphérique avec pulsation douce */}
+      <g className={animated ? 'gp-logo-core' : undefined}>
+        <circle cx="20" cy="20" r="5.5" fill={`url(#${gradId})`} />
+        {variant !== 'mono' && (
+          <circle cx="18.3" cy="18.1" r="1.4" fill={palette.highlight} fillOpacity="0.72" />
+        )}
+      </g>
     </svg>
   );
 }
@@ -95,19 +130,27 @@ export function BrandMark({ className = 'h-8 w-8', variant = 'lilac' }: BrandMar
 interface BrandLogoProps {
   variant?: BrandMarkVariant;
   compact?: boolean;
+  animated?: boolean;
   className?: string;
 }
 
 export function BrandLogo({
   variant = 'lilac',
   compact = false,
+  animated = true,
   className = '',
 }: BrandLogoProps) {
   const textColor = variant === 'light' ? 'text-white' : 'text-[#30283E]';
 
   return (
-    <span className={`inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 ${className}`}>
-      <BrandMark className="h-7 w-7 shrink-0" variant={variant} />
+    <span
+      className={`group gp-brand-logo inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 ${className}`}
+    >
+      <BrandMark
+        className="h-7 w-7 shrink-0 transition-transform duration-300 group-hover:scale-110"
+        variant={variant}
+        animated={animated}
+      />
       {!compact && (
         <span className={`text-[17px] font-bold tracking-tight ${textColor}`}>
           GrowthPilot AI

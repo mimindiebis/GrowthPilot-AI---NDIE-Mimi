@@ -12,7 +12,6 @@ const NAV_TABS: Array<{ id: SitePageId; label: string }> = [
   { id: 'accueil', label: 'Accueil' },
   { id: 'intelligence', label: 'Intelligence' },
   { id: 'services', label: 'Services & Consulting' },
-  { id: 'bureaux', label: 'Bureaux Paris' },
   { id: 'story', label: 'À propos' },
   { id: 'workspace', label: 'Mon espace' },
 ];

@@ -144,6 +144,146 @@
   }
 }
 
+@keyframes brand-orbit-cw {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes brand-orbit-ccw {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes brand-core-breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.96;
+  }
+  50% {
+    transform: scale(1.09);
+    opacity: 1;
+  }
+}
+
+.gp-logo-ring-primary {
+  transform-box: view-box;
+  transform-origin: 20px 20px;
+  animation: brand-orbit-cw 14s linear infinite;
+}
+
+.gp-logo-ring-secondary {
+  transform-box: view-box;
+  transform-origin: 20px 20px;
+  animation: brand-orbit-ccw 19s linear infinite;
+}
+
+.gp-logo-core {
+  transform-box: view-box;
+  transform-origin: 20px 20px;
+  animation: brand-core-breathe 3.6s ease-in-out infinite;
+}
+
+.gp-brand-logo:hover .gp-logo-ring-primary {
+  animation-duration: 7s;
+}
+
+.gp-brand-logo:hover .gp-logo-ring-secondary {
+  animation-duration: 9.5s;
+}
+
+@keyframes orbit-image-kenburns {
+  0%, 100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  33% {
+    transform: scale(1.06) translate3d(-1.2%, -0.8%, 0);
+  }
+  66% {
+    transform: scale(1.04) translate3d(1.1%, 0.7%, 0);
+  }
+}
+
+@keyframes glass-sheen-sweep {
+  0%, 60% {
+    transform: translateX(-140%) skewX(-20deg);
+    opacity: 0;
+  }
+  72% {
+    opacity: 0.45;
+  }
+  92%, 100% {
+    transform: translateX(240%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes aura-breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.95;
+  }
+}
+
+.gp-orbit-image-motion {
+  animation: orbit-image-kenburns 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.gp-orbit-image-spin {
+  transform-origin: center center;
+  animation: brand-orbit-cw 14s linear infinite;
+  will-change: transform;
+}
+
+.gp-ring-spin-ccw {
+  transform-origin: center center;
+  animation: brand-orbit-ccw 19s linear infinite;
+  will-change: transform;
+}
+
+.group:hover .gp-orbit-image-spin {
+  animation-duration: 7s;
+}
+
+.group:hover .gp-ring-spin-ccw {
+  animation-duration: 9.5s;
+}
+
+.gp-glass-sheen {
+  position: relative;
+}
+
+.gp-glass-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  animation: glass-sheen-sweep 9s ease-in-out infinite;
+}
+
+.gp-aura-pulse {
+  animation: aura-breathe 8s ease-in-out infinite;
+}
+
 .animate-gentle-float {
   animation: gentle-float 8s ease-in-out infinite;
 }
@@ -167,8 +307,19 @@
   .animate-gentle-float,
   .animate-slow-orbit,
   .animate-slow-orbit-reverse,
-  .animate-fade-in-soft {
+  .animate-fade-in-soft,
+  .gp-logo-ring-primary,
+  .gp-logo-ring-secondary,
+  .gp-logo-core,
+  .gp-orbit-image-motion,
+  .gp-orbit-image-spin,
+  .gp-ring-spin-ccw,
+  .gp-aura-pulse {
     animation: none !important;
+  }
+  .gp-glass-sheen::after {
+    animation: none !important;
+    display: none;
   }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

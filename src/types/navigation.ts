@@ -3,7 +3,6 @@ export type SitePageId =
   | 'intelligence'
   | 'services'
   | 'diagnostic'
-  | 'bureaux'
   | 'story'
   | 'workspace'
   | 'admin';
@@ -38,12 +37,6 @@ export const SITE_PAGES: Record<SitePageId, SitePageDefinition> = {
     id: 'diagnostic',
     label: 'Diagnostic IA',
     hash: 'diagnostic',
-    showInTabs: true,
-  },
-  bureaux: {
-    id: 'bureaux',
-    label: 'Bureaux Paris',
-    hash: 'bureaux',
     showInTabs: true,
   },
   story: {
@@ -93,8 +86,8 @@ export function resolvePageFromHash(hashValue: string): ResolvedHashRoute | null
   if (clean === 'faq') {
     return { pageId: 'accueil', sectionId: 'faq' };
   }
-  if (clean === 'rencontre') {
-    return { pageId: 'bureaux', sectionId: 'rencontre' };
+  if (clean === 'bureaux' || clean === 'rencontre') {
+    return { pageId: 'accueil', sectionId: 'rencontre' };
   }
 
   return null;

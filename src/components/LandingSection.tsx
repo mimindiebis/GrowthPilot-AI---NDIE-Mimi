@@ -32,13 +32,12 @@ import { countTotalPlanActions } from '../utils/storage';
 import { AccompanimentConfigurator } from './AccompanimentConfigurator';
 import { BrandMark, OrbitLoader } from './BrandMark';
 import { CommercialCatalogSection } from './CommercialCatalogSection';
-import { OfficeMapSection } from './OfficeMapSection';
 import heroOrbitImg from '../assets/images/hero_orbit_soft_lilac_1794565909993.jpg';
 import brandStoryOrbitImg from '../assets/images/brand_story_orbit_editorial_1794565911151.jpg';
 
 export type LandingPageId = Extract<
   SitePageId,
-  'accueil' | 'intelligence' | 'services' | 'diagnostic' | 'bureaux'
+  'accueil' | 'intelligence' | 'services' | 'diagnostic'
 >;
 
 interface LandingSectionProps {
@@ -47,7 +46,6 @@ interface LandingSectionProps {
   savedWorkspace: UserWorkspaceState;
   isGenerating: boolean;
   error: string | null;
-  hasMapsApiKey: boolean;
   catalogServices: PublicCommercialService[];
   consultingOffers: PublicConsultingOffer[];
   commercialSettings: CommercialSettings;
@@ -186,24 +184,25 @@ const SITE_EXPLORATION_CARDS: Array<{
   },
   {
     pageId: 'services',
-    kicker: '02. Offres & Accompagnement',
-    title: 'Services, Consulting & Configurateur',
+    kicker: '02. Prestations ponctuelles',
+    title: 'Growth Services',
     description:
-      'Parcourez nos audits ponctuels à tarifs HT/TTC transparents, nos formules mensuelles et le configurateur sur mesure.',
+      'Parcourez nos audits spécialisés à tarifs HT/TTC transparents avec fiches détaillées et livrables.',
+  },
+  {
+    pageId: 'services',
+    sectionId: 'consulting',
+    kicker: '03. Accompagnement & Configurateur',
+    title: 'Consulting & Sur mesure',
+    description:
+      'Comparez nos formules mensuelles ou composez votre dispositif personnalisé selon vos priorités B2B.',
   },
   {
     pageId: 'diagnostic',
-    kicker: '03. Gratuit & immédiat',
+    kicker: '04. Gratuit & immédiat',
     title: 'Diagnostic IA personnalisé',
     description:
       'Obtenez votre score de maturité sur 100, trois recommandations prioritaires et un plan d’action 30 jours.',
-  },
-  {
-    pageId: 'bureaux',
-    kicker: '04. Rencontre Paris 16e',
-    title: 'Bureaux & Horaires',
-    description:
-      'Retrouvez nos bureaux au 210 Avenue de Versailles, nos horaires d’ouverture et la carte interactive.',
   },
   {
     pageId: 'story',
@@ -227,7 +226,6 @@ export function LandingSection({
   savedWorkspace,
   isGenerating,
   error,
-  hasMapsApiKey,
   catalogServices,
   consultingOffers,
   commercialSettings,
@@ -393,26 +391,51 @@ export function LandingSection({
                   </p>
                 </div>
 
-                {/* Grande illustration Orbit 3D translucide lilas */}
+                {/* Grande illustration Orbit 3D translucide lilas en rotation continue */}
                 <div className="lg:col-span-6">
-                  <div className="relative mx-auto max-w-lg animate-gentle-float">
-                    <div className="overflow-hidden rounded-[20px] border border-[#D9DCEB] bg-white shadow-(--shadow-soft) aspect-[4/3]">
+                  <div className="relative mx-auto aspect-square w-full max-w-[390px] flex items-center justify-center group">
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -inset-3 rounded-full bg-gradient-to-tr from-[#B7A9E8]/45 via-[#E8E2F5]/70 to-[#8270D8]/25 blur-2xl gp-aura-pulse"
+                    />
+
+                    {/* Anneau orbital extérieur (sens horaire) */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-full border border-[#B7A9E8]/65 gp-orbit-image-spin"
+                    >
+                      <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-3 w-3 rounded-full bg-[#8270D8] shadow-xs" />
+                    </div>
+
+                    {/* Anneau orbital secondaire (sens anti-horaire) */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-3 rounded-full border border-[#8270D8]/35 gp-ring-spin-ccw"
+                    >
+                      <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full bg-[#B7A9E8]" />
+                    </div>
+
+                    {/* Médaillon circulaire contenant l'image 3D Orbit en rotation */}
+                    <div className="relative h-[82%] w-[82%] overflow-hidden rounded-full border-2 border-white/90 bg-white shadow-(--shadow-soft)">
                       {!orbitImageFailed ? (
-                        <img
-                          src={heroOrbitImg}
-                          alt="Symbole 3D Orbit en verre dépoli lilas symbolisant la synergie entre données, intelligence artificielle et croissance"
-                          referrerPolicy="no-referrer"
-                          onError={() => setOrbitImageFailed(true)}
-                          className="h-full w-full object-cover"
-                        />
+                        <div className="h-full w-full gp-orbit-image-spin">
+                          <img
+                            src={heroOrbitImg}
+                            alt="Symbole 3D Orbit en verre dépoli lilas symbolisant la synergie entre données, intelligence artificielle et croissance"
+                            referrerPolicy="no-referrer"
+                            onError={() => setOrbitImageFailed(true)}
+                            className="h-full w-full object-cover scale-[1.32]"
+                          />
+                        </div>
                       ) : (
                         <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#F7F5FA] via-[#E8E2F5] to-[#B7A9E8]/40 p-8">
-                          <BrandMark className="h-24 w-24 animate-slow-orbit" variant="lilac" />
-                          <p className="mt-4 text-sm font-medium text-[#30283E]">
-                            Think Growth. Powered by AI.
-                          </p>
+                          <BrandMark className="h-28 w-28" variant="lilac" />
                         </div>
                       )}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle,transparent_54%,rgba(232,226,245,0.42)_84%,rgba(247,245,250,0.92)_100%)]"
+                      />
                     </div>
                   </div>
                 </div>
@@ -879,20 +902,26 @@ export function LandingSection({
                 </div>
 
                 <div className="lg:col-span-6">
-                  <div className="overflow-hidden rounded-[20px] border border-[#D9DCEB] bg-white shadow-(--shadow-soft) aspect-[4/3]">
-                    {!storyImageFailed ? (
-                      <img
-                        src={brandStoryOrbitImg}
-                        alt="Sculpture Orbit translucide lilas représentant la clarté stratégique de GrowthPilot AI"
-                        referrerPolicy="no-referrer"
-                        onError={() => setStoryImageFailed(true)}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center bg-[#F7F5FA] p-8">
-                        <BrandMark className="h-16 w-16" variant="lilac" />
-                      </div>
-                    )}
+                  <div className="relative animate-gentle-float group">
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -inset-3 rounded-[26px] bg-gradient-to-br from-[#E8E2F5]/70 to-[#B7A9E8]/30 blur-xl gp-aura-pulse"
+                    />
+                    <div className="relative overflow-hidden rounded-[20px] border border-[#D9DCEB] bg-white shadow-(--shadow-soft) aspect-[4/3] gp-glass-sheen">
+                      {!storyImageFailed ? (
+                        <img
+                          src={brandStoryOrbitImg}
+                          alt="Sculpture Orbit translucide lilas représentant la clarté stratégique de GrowthPilot AI"
+                          referrerPolicy="no-referrer"
+                          onError={() => setStoryImageFailed(true)}
+                          className="h-full w-full object-cover gp-orbit-image-motion transition-transform duration-700 ease-out group-hover:scale-[1.08]"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full flex-col items-center justify-center bg-[#F7F5FA] p-8">
+                          <BrandMark className="h-16 w-16" variant="lilac" />
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1383,13 +1412,6 @@ export function LandingSection({
         </section>
       )}
 
-      {/* PAGE 5 : BUREAUX PARIS & CARTE INTERACTIVE */}
-      {activePage === 'bureaux' && (
-        <OfficeMapSection
-          onOpenExpertModal={onOpenExpertModal}
-          hasMapsApiKey={hasMapsApiKey}
-        />
-      )}
     </div>
   );
 }
