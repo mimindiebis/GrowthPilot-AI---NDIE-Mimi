@@ -29,6 +29,9 @@ import { countTotalPlanActions } from '../utils/storage';
 import { BrandMark, OrbitLoader } from './BrandMark';
 import { CommercialCatalogSection } from './CommercialCatalogSection';
 import heroOrbitImg from '../assets/images/hero_orbit_soft_lilac_1794565909993.jpg';
+import parisReceptionLoungeImg from '../assets/images/paris_reception_lounge_1795166924484.jpg';
+import teamWorkshopImg from '../assets/images/team_strategy_workshop_1795166447079.jpg';
+import teamDigitalDuoImg from '../assets/images/team_digital_duo_1795166446846.jpg';
 
 export type LandingPageId = Extract<
   SitePageId,
@@ -402,6 +405,38 @@ export function LandingSection({
                 ))}
               </div>
 
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <figure className="overflow-hidden rounded-[18px] border border-[#D9DCEB] bg-[#F7F5FA]/70 p-2.5">
+                  <img
+                    src={teamWorkshopImg}
+                    alt="L'équipe GrowthPilot AI en atelier de stratégie marketing et d'analyse de croissance B2B"
+                    referrerPolicy="no-referrer"
+                    loading="lazy"
+                    className="aspect-[16/9] w-full rounded-[12px] object-cover"
+                  />
+                  <figcaption className="flex items-center justify-between gap-2 px-1.5 pt-2.5 pb-1 text-xs">
+                    <span className="font-semibold text-[#30283E]">
+                      Équipe stratégie &amp; IA en atelier
+                    </span>
+                    <span className="text-[#5E5570]">Diagnostic &amp; planification 30 j</span>
+                  </figcaption>
+                </figure>
+
+                <figure className="overflow-hidden rounded-[18px] border border-[#D9DCEB] bg-[#F7F5FA]/70 p-2.5">
+                  <img
+                    src={parisReceptionLoungeImg}
+                    alt="Espace d'accueil et salon de consultation GrowthPilot AI au 210 Avenue de Versailles à Paris 16e"
+                    referrerPolicy="no-referrer"
+                    loading="lazy"
+                    className="aspect-[16/9] w-full rounded-[12px] object-cover"
+                  />
+                  <figcaption className="flex items-center justify-between gap-2 px-1.5 pt-2.5 pb-1 text-xs">
+                    <span className="font-semibold text-[#30283E]">Salon d’accueil à Paris 16e</span>
+                    <span className="text-[#5E5570]">210 Avenue de Versailles</span>
+                  </figcaption>
+                </figure>
+              </div>
+
               <div className="border-t border-[#D9DCEB] pt-6 grid grid-cols-2 gap-4 md:grid-cols-4 text-xs text-[#5E5570]">
                 <div>
                   <p className="font-semibold text-[#30283E]">Diagnostic personnalisé</p>
@@ -630,33 +665,49 @@ export function LandingSection({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-4 rounded-[18px] border border-[#D9DCEB] bg-[#F7F5FA] p-6">
-                <p className="text-sm font-medium text-[#30283E]">
-                  Prêt à tester la plateforme ou à explorer nos prestations ?
-                </p>
-                <div className="flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => onNavigatePage('services')}
-                    className="rounded-[12px] border border-[#D9DCEB] bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#30283E] hover:bg-[#E8E2F5]/60 transition-colors"
-                  >
-                    Voir Services &amp; Consulting
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onOpenExpertModal}
-                    className="rounded-[12px] border border-[#D9DCEB] bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#30283E] hover:bg-[#E8E2F5]/60 transition-colors"
-                  >
-                    Échanger avec un expert
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onNavigatePage('diagnostic')}
-                    className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#8270D8] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-[#6E5BC7] transition-colors"
-                  >
-                    <span>Diagnostic gratuit</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
+              <div className="grid grid-cols-1 gap-6 rounded-[18px] border border-[#D9DCEB] bg-[#F7F5FA] p-5 lg:grid-cols-12 lg:items-center">
+                <div className="lg:col-span-4 overflow-hidden rounded-[12px] border border-[#D9DCEB] bg-white">
+                  <img
+                    src={teamDigitalDuoImg}
+                    alt="Deux consultantes GrowthPilot AI analysant des tableaux de bord d'acquisition B2B"
+                    referrerPolicy="no-referrer"
+                    loading="lazy"
+                    className="aspect-[4/3] w-full object-cover"
+                  />
+                </div>
+                <div className="lg:col-span-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                  <div className="space-y-1 max-w-md">
+                    <p className="text-xs font-semibold text-[#5B48B6]">
+                      IA + regard humain à Paris
+                    </p>
+                    <p className="text-sm font-semibold text-[#30283E]">
+                      Prêt à tester la plateforme ou à travailler avec nos équipes ?
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => onNavigatePage('services')}
+                      className="rounded-[12px] border border-[#D9DCEB] bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#30283E] hover:bg-[#E8E2F5]/60 transition-colors"
+                    >
+                      Voir Services &amp; Consulting
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onOpenExpertModal}
+                      className="rounded-[12px] border border-[#D9DCEB] bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#30283E] hover:bg-[#E8E2F5]/60 transition-colors"
+                    >
+                      Échanger avec un expert
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onNavigatePage('diagnostic')}
+                      className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#8270D8] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-[#6E5BC7] transition-colors"
+                    >
+                      <span>Diagnostic gratuit</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

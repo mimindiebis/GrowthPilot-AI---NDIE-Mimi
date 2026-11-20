@@ -22,6 +22,8 @@ import {
 } from 'lucide-react';
 import { OrbitLoader } from './BrandMark';
 import { parseJsonResponse } from '../utils/api';
+import parisOfficeStudioImg from '../assets/images/paris_office_studio_1795166447507.jpg';
+import officeClientSessionImg from '../assets/images/office_client_session_1795166446718.jpg';
 
 interface OfficeMapSectionProps {
   onOpenExpertModal: () => void;
@@ -320,6 +322,34 @@ export function OfficeMapSection({
                 pour échanger de vive voix sur votre stratégie d’acquisition B2B et votre plan
                 d’action sur 30 jours.
               </p>
+            </div>
+
+            {/* Aperçu photo réel des bureaux Paris 16e */}
+            <div className="grid grid-cols-2 gap-3">
+              <figure className="overflow-hidden rounded-[16px] border border-[#D9DCEB] bg-white p-1.5 shadow-xs">
+                <img
+                  src={parisOfficeStudioImg}
+                  alt="Espace de réunion et bureaux GrowthPilot AI au 210 Avenue de Versailles à Paris 16e"
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
+                  className="aspect-[16/10] w-full rounded-[11px] object-cover"
+                />
+                <figcaption className="px-1.5 pt-1.5 pb-0.5 text-[11px] font-medium text-[#5E5570]">
+                  Nos bureaux · Paris 16e
+                </figcaption>
+              </figure>
+              <figure className="overflow-hidden rounded-[16px] border border-[#D9DCEB] bg-white p-1.5 shadow-xs">
+                <img
+                  src={officeClientSessionImg}
+                  alt="Session de travail entre une consultante GrowthPilot AI et des dirigeants PME à Paris"
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
+                  className="aspect-[16/10] w-full rounded-[11px] object-cover"
+                />
+                <figcaption className="px-1.5 pt-1.5 pb-0.5 text-[11px] font-medium text-[#5E5570]">
+                  Ateliers &amp; rendez-vous
+                </figcaption>
+              </figure>
             </div>
 
             <div className="rounded-[20px] border border-[#D9DCEB] bg-white p-6 space-y-4 shadow-xs">

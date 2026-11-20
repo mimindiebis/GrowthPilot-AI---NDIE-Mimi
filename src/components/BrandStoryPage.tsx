@@ -10,7 +10,10 @@ import {
   Users,
 } from 'lucide-react';
 import { BrandMark } from './BrandMark';
-import heroOrbitImg from '../assets/images/hero_orbit_soft_lilac_1794565909993.jpg';
+import brandStoryOrbitImg from '../assets/images/brand_story_orbit_editorial_1794565911151.jpg';
+import teamStandupCoffeeImg from '../assets/images/team_standup_coffee_1795166923956.jpg';
+import officeOpenDesksImg from '../assets/images/office_open_desks_1795166924743.jpg';
+import consultantVideoSessionImg from '../assets/images/consultant_video_session_1795166926237.jpg';
 
 interface BrandStoryPageProps {
   onBackToLanding: () => void;
@@ -135,7 +138,7 @@ export function BrandStoryPage({
                   {!heroOrbitFailed ? (
                     <div className="h-full w-full gp-orbit-image-spin">
                       <img
-                        src={heroOrbitImg}
+                        src={brandStoryOrbitImg}
                         alt="Illustration 3D Orbit translucide lilas représentant la clarté et la croissance"
                         referrerPolicy="no-referrer"
                         onError={() => setHeroOrbitFailed(true)}
@@ -278,6 +281,47 @@ export function BrandStoryPage({
                 </div>
               );
             })}
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            <figure className="overflow-hidden rounded-[18px] border border-[#D9DCEB] bg-[#F7F5FA]/60 p-2">
+              <img
+                src={teamStandupCoffeeImg}
+                alt="Échange informel de l'équipe GrowthPilot AI près de la fenêtre dans nos bureaux parisiens"
+                referrerPolicy="no-referrer"
+                loading="lazy"
+                className="aspect-[4/3] w-full rounded-[12px] object-cover"
+              />
+              <figcaption className="px-2 pt-2 pb-1 text-xs font-medium text-[#5E5570]">
+                Échanges quotidiens d’équipe
+              </figcaption>
+            </figure>
+
+            <figure className="overflow-hidden rounded-[18px] border border-[#D9DCEB] bg-[#F7F5FA]/60 p-2">
+              <img
+                src={officeOpenDesksImg}
+                alt="Espace de travail ouvert de nos équipes marketing et stratégie à Paris"
+                referrerPolicy="no-referrer"
+                loading="lazy"
+                className="aspect-[4/3] w-full rounded-[12px] object-cover"
+              />
+              <figcaption className="px-2 pt-2 pb-1 text-xs font-medium text-[#5E5570]">
+                Studio de travail · Paris
+              </figcaption>
+            </figure>
+
+            <figure className="overflow-hidden rounded-[18px] border border-[#D9DCEB] bg-[#F7F5FA]/60 p-2">
+              <img
+                src={consultantVideoSessionImg}
+                alt="Consultant GrowthPilot AI animant un atelier stratégique à distance avec un client B2B"
+                referrerPolicy="no-referrer"
+                loading="lazy"
+                className="aspect-[4/3] w-full rounded-[12px] object-cover"
+              />
+              <figcaption className="px-2 pt-2 pb-1 text-xs font-medium text-[#5E5570]">
+                Accompagnement &amp; ateliers visio
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>
