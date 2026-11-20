@@ -427,25 +427,19 @@ export default function App() {
                     onClick={() => navigateToPage('services')}
                     className="hover:text-[#5B48B6] transition-colors"
                   >
-                    Growth Services
+                    Services &amp; Consulting
                   </button>
                 </li>
                 <li>
                   <button
                     type="button"
-                    onClick={() => navigateToPage('services', { sectionId: 'consulting' })}
+                    onClick={() => {
+                      setAccompanimentModalMode({ type: 'quote' });
+                      setAccompanimentModalOpen(true);
+                    }}
                     className="hover:text-[#5B48B6] transition-colors"
                   >
-                    Growth Consulting
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => navigateToPage('services', { sectionId: 'configurateur' })}
-                    className="hover:text-[#5B48B6] transition-colors"
-                  >
-                    Configurateur
+                    Devis sur mesure
                   </button>
                 </li>
                 <li>

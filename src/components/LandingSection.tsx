@@ -29,7 +29,6 @@ import type {
 } from '../types/commercial';
 import type { SitePageId } from '../types/navigation';
 import { countTotalPlanActions } from '../utils/storage';
-import { AccompanimentConfigurator } from './AccompanimentConfigurator';
 import { BrandMark, OrbitLoader } from './BrandMark';
 import { CommercialCatalogSection } from './CommercialCatalogSection';
 import heroOrbitImg from '../assets/images/hero_orbit_soft_lilac_1794565909993.jpg';
@@ -184,39 +183,39 @@ const SITE_EXPLORATION_CARDS: Array<{
   },
   {
     pageId: 'services',
-    kicker: '02. Prestations ponctuelles',
-    title: 'Growth Services',
+    kicker: '02. Catalogue filtrable',
+    title: 'Services & Consulting',
     description:
-      'Parcourez nos audits spécialisés à tarifs HT/TTC transparents avec fiches détaillées et livrables.',
-  },
-  {
-    pageId: 'services',
-    sectionId: 'consulting',
-    kicker: '03. Accompagnement & Configurateur',
-    title: 'Consulting & Sur mesure',
-    description:
-      'Comparez nos formules mensuelles ou composez votre dispositif personnalisé selon vos priorités B2B.',
+      'Filtrez nos audits, formations courtes et accompagnements mensuels par prix, durée et thème.',
   },
   {
     pageId: 'diagnostic',
-    kicker: '04. Gratuit & immédiat',
+    kicker: '03. Gratuit & immédiat',
     title: 'Diagnostic IA personnalisé',
     description:
       'Obtenez votre score de maturité sur 100, trois recommandations prioritaires et un plan d’action 30 jours.',
   },
   {
     pageId: 'story',
-    kicker: '05. Vision & Manifeste',
+    kicker: '04. Vision & Manifeste',
     title: 'À propos de GrowthPilot AI',
     description:
       'Plongez dans l’histoire de la marque, sa fondatrice et sa vision pour les dirigeantes et PME B2B.',
   },
   {
     pageId: 'workspace',
-    kicker: '06. Suivi & Exécution',
+    kicker: '05. Suivi & Exécution',
     title: 'Mon espace GrowthPilot',
     description:
       'Retrouvez votre dernier diagnostic, cochez vos actions hebdomadaires, exportez votre PDF ou échangez avec l’assistant IA.',
+  },
+  {
+    pageId: 'accueil',
+    sectionId: 'rencontre',
+    kicker: '06. Paris 16e & Horaires',
+    title: 'Nous rencontrer à Paris',
+    description:
+      'Retrouvez nos bureaux au 210 Avenue de Versailles, nos horaires d’ouverture et la carte interactive.',
   },
 ];
 
@@ -930,62 +929,19 @@ export function LandingSection({
         </>
       )}
 
-      {/* PAGE 3 : SERVICES, CONSULTING & CONFIGURATEUR */}
+      {/* PAGE 3 : SERVICES & CONSULTING UNIFIÉS AVEC FILTRES */}
       {activePage === 'services' && (
-        <>
-          <div className="border-b border-[#D9DCEB] bg-[#F7F5FA]">
-            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3 sm:px-6 lg:px-8 text-xs">
-              <span className="font-medium text-[#5E5570] mr-1">Accès direct :</span>
-              <button
-                type="button"
-                onClick={() =>
-                  document.getElementById('services')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                }
-                className="rounded-[8px] border border-[#D9DCEB] bg-white px-3 py-1 font-semibold text-[#30283E] hover:border-[#8270D8] hover:text-[#5B48B6] transition-colors"
-              >
-                Growth Services (ponctuels)
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  document.getElementById('consulting')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                }
-                className="rounded-[8px] border border-[#D9DCEB] bg-white px-3 py-1 font-semibold text-[#30283E] hover:border-[#8270D8] hover:text-[#5B48B6] transition-colors"
-              >
-                Growth Consulting (mensuels)
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  document.getElementById('configurateur')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                }
-                className="rounded-[8px] border border-[#D9DCEB] bg-white px-3 py-1 font-semibold text-[#30283E] hover:border-[#8270D8] hover:text-[#5B48B6] transition-colors"
-              >
-                Configurateur sur mesure
-              </button>
-            </div>
-          </div>
-          <CommercialCatalogSection
-            section="all"
-            services={catalogServices}
-            consultingOffers={consultingOffers}
-            settings={commercialSettings}
-            selectedServiceIds={savedWorkspace.selectedServiceIds}
-            onInspectService={onInspectService}
-            onToggleService={onToggleService}
-            onOpenSelectionCheckout={onOpenSelectionCheckout}
-            onSelectConsultingOffer={onSelectConsultingOffer}
-          />
-          <AccompanimentConfigurator
-            services={catalogServices}
-            settings={commercialSettings}
-            selectedServiceIds={savedWorkspace.selectedServiceIds}
-            onToggleService={onToggleService}
-            onInspectService={onInspectService}
-            onOpenParcoursA={onOpenSelectionCheckout}
-            onOpenCustomQuoteWithDomains={onOpenCustomQuoteWithDomains}
-          />
-        </>
+        <CommercialCatalogSection
+          services={catalogServices}
+          consultingOffers={consultingOffers}
+          settings={commercialSettings}
+          selectedServiceIds={savedWorkspace.selectedServiceIds}
+          onInspectService={onInspectService}
+          onToggleService={onToggleService}
+          onOpenSelectionCheckout={onOpenSelectionCheckout}
+          onSelectConsultingOffer={onSelectConsultingOffer}
+          onOpenCustomQuoteWithDomains={onOpenCustomQuoteWithDomains}
+        />
       )}
 
       {/* PAGE 6 : DIAGNOSTIC IA */}
