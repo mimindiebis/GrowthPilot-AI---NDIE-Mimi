@@ -390,11 +390,13 @@ export default function App() {
       )}
 
       <footer className="border-t border-[#D9DCEB] bg-white text-[#5E5570]">
-        {/* Bureaux à Paris, horaires et carte interactive dans le footer */}
-        <OfficeMapSection
-          onOpenExpertModal={() => setExpertModalOpen(true)}
-          hasMapsApiKey={Boolean(MAPS_API_KEY)}
-        />
+        {/* Bureaux à Paris, horaires et carte interactive uniquement dans le footer de la page d'accueil */}
+        {activePage === 'accueil' && (
+          <OfficeMapSection
+            onOpenExpertModal={() => setExpertModalOpen(true)}
+            hasMapsApiKey={Boolean(MAPS_API_KEY)}
+          />
+        )}
 
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
@@ -500,11 +502,7 @@ export default function App() {
                 <li>
                   <button
                     type="button"
-                    onClick={() =>
-                      document
-                        .getElementById('rencontre')
-                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                    }
+                    onClick={() => navigateToPage('accueil', { sectionId: 'rencontre' })}
                     className="hover:text-[#5B48B6] transition-colors text-left"
                   >
                     210 Avenue de Versailles, 75016 Paris
