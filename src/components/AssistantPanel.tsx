@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { Send } from 'lucide-react';
 import type { AssistantMessage, DiagnosticApiResponse } from '../types/diagnostic';
 import { BrandMark, OrbitLoader } from './BrandMark';
+import { parseJsonResponse } from '../utils/api';
 
 interface AssistantPanelProps {
   diagnosticContext: DiagnosticApiResponse | null;
@@ -73,7 +74,11 @@ export function AssistantPanel({
         }),
       });
 
-      const payload = await response.json();
+      const payload = await parseJsonResponse<{
+        answer: string;
+        suggestedFollowUps?: string[];
+        error?: string;
+      }>(response, "L'assistant IA n'a pas pu répondre.");
       if (!response.ok) {
         throw new Error(payload.error || "L'assistant IA n'a pas pu répondre.");
       }

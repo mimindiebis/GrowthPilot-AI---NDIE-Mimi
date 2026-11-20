@@ -34,8 +34,15 @@ interface CommercialStoreData {
   notifications: CommercialNotification[];
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const IS_SERVERLESS = Boolean(
+  process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT,
+);
+const DATA_DIR = IS_SERVERLESS
+  ? path.resolve('/tmp', 'growthpilot-data')
+  : path.resolve(process.cwd(), 'data');
 const STORE_PATH = path.join(DATA_DIR, 'commercial-store.json');
+
+let memoryFallbackStore: CommercialStoreData | null = null;
 
 function createSeedStore(): CommercialStoreData {
   return {
@@ -49,6 +56,9 @@ function createSeedStore(): CommercialStoreData {
 }
 
 function readStore(): CommercialStoreData {
+  if (memoryFallbackStore && IS_SERVERLESS) {
+    return memoryFallbackStore;
+  }
   try {
     if (!fs.existsSync(STORE_PATH)) {
       const seed = createSeedStore();
@@ -57,7 +67,7 @@ function readStore(): CommercialStoreData {
     }
     const raw = fs.readFileSync(STORE_PATH, 'utf8');
     const parsed = JSON.parse(raw) as Partial<CommercialStoreData>;
-    return {
+    const normalized: CommercialStoreData = {
       services:
         Array.isArray(parsed.services) && parsed.services.length > 0
           ? parsed.services
@@ -71,14 +81,24 @@ function readStore(): CommercialStoreData {
       orders: Array.isArray(parsed.orders) ? parsed.orders : [],
       notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
     };
+    memoryFallbackStore = normalized;
+    return normalized;
   } catch {
-    return createSeedStore();
+    if (!memoryFallbackStore) {
+      memoryFallbackStore = createSeedStore();
+    }
+    return memoryFallbackStore;
   }
 }
 
 function writeStore(data: CommercialStoreData): void {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.writeFileSync(STORE_PATH, JSON.stringify(data, null, 2), 'utf8');
+  memoryFallbackStore = data;
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(STORE_PATH, JSON.stringify(data, null, 2), 'utf8');
+  } catch {
+    // Sur certains environnements sans disque persistant, le cache mémoire prend le relais
+  }
 }
 
 function stripServiceCosts(service: AdminCommercialService): PublicCommercialService {

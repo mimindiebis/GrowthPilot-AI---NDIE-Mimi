@@ -20,6 +20,7 @@ import type {
   QuoteRequestStatus,
 } from '../types/commercial';
 import { EXPERTISE_DOMAINS } from '../types/commercial';
+import { parseJsonResponse } from '../utils/api';
 import {
   calculateGrossMargin,
   calculateTtc,
@@ -67,7 +68,10 @@ export function AdminDashboard({
     const res = await fetch('/api/admin/overview', {
       headers: { 'x-admin-code': code },
     });
-    const data = await res.json();
+    const data = await parseJsonResponse<AdminOverviewResponse & { error?: string }>(
+      res,
+      'Accès administrateur refusé.',
+    );
     if (!res.ok) {
       throw new Error(data.error || 'Accès administrateur refusé.');
     }
@@ -88,7 +92,10 @@ export function AdminDashboard({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code }),
       });
-      const payload = await res.json();
+      const payload = await parseJsonResponse<{ ok?: boolean; error?: string }>(
+        res,
+        'Code administrateur incorrect.',
+      );
       if (!res.ok) {
         throw new Error(payload.error || 'Code administrateur incorrect.');
       }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Check, CheckCircle2, Copy, Loader2, Mail } from 'lucide-react';
 import type { DiagnosticApiResponse, ExpertRequestResponse } from '../types/diagnostic';
+import { parseJsonResponse } from '../utils/api';
 
 interface ExpertConnectSectionProps {
   diagnosticContext?: DiagnosticApiResponse | null;
@@ -87,7 +88,10 @@ export function ExpertConnectSection({
         }),
       });
 
-      const payload = await response.json();
+      const payload = await parseJsonResponse<ExpertRequestResponse & { error?: string }>(
+        response,
+        'Impossible de préparer votre demande pour le moment.',
+      );
       if (!response.ok) {
         throw new Error(payload.error || 'Impossible de préparer votre demande pour le moment.');
       }

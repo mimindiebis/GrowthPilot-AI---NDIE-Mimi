@@ -23,6 +23,7 @@ import type {
 } from '../types/commercial';
 import { EXPERTISE_DOMAINS } from '../types/commercial';
 import type { DiagnosticApiResponse } from '../types/diagnostic';
+import { parseJsonResponse } from '../utils/api';
 import {
   calculateTtc,
   calculateVatAmount,
@@ -204,11 +205,14 @@ export function AccompanimentModal({
           projectNotes: projectNotes.trim() || undefined,
         }),
       });
-      const payload = await response.json();
-      if (!response.ok) {
+      const payload = await parseJsonResponse<{ order?: OrderPreparationRecord; error?: string }>(
+        response,
+        'Impossible d’enregistrer la préparation.',
+      );
+      if (!response.ok || !payload.order) {
         throw new Error(payload.error || 'Impossible d’enregistrer la préparation.');
       }
-      const order = payload.order as OrderPreparationRecord;
+      const order = payload.order;
       setCreatedOrder(order);
       onOrderPrepared(order, billing);
       if (!isConsultingOrder) {
@@ -257,15 +261,20 @@ export function AccompanimentModal({
             : undefined,
         }),
       });
-      const payload = await response.json();
-      if (!response.ok) {
+      const payload = await parseJsonResponse<{
+        quote?: QuoteRequestRecord;
+        mailtoHref?: string;
+        message?: string;
+        error?: string;
+      }>(response, 'Impossible d’enregistrer votre demande de devis.');
+      if (!response.ok || !payload.quote) {
         throw new Error(payload.error || 'Impossible d’enregistrer votre demande de devis.');
       }
-      const quote = payload.quote as QuoteRequestRecord;
+      const quote = payload.quote;
       setCreatedQuote({
         quote,
-        mailtoHref: payload.mailtoHref as string,
-        message: payload.message as string,
+        mailtoHref: payload.mailtoHref || '',
+        message: payload.message || '',
       });
       onQuoteSubmitted(quote);
     } catch (err) {

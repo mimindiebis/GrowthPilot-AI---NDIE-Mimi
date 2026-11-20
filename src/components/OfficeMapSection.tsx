@@ -21,6 +21,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import { OrbitLoader } from './BrandMark';
+import { parseJsonResponse } from '../utils/api';
 
 interface OfficeMapSectionProps {
   onOpenExpertModal: () => void;
@@ -205,7 +206,11 @@ function OfficeMapCanvas({ mapTypeId }: { mapTypeId: 'roadmap' | 'hybrid' }) {
       // Server-side Geocoding REST API fallback (avoids CORS preflight)
       try {
         const res = await fetch('/api/office-location');
-        const payload = (await res.json().catch(() => ({}))) as {
+        const payload = (await parseJsonResponse<{
+          location?: { lat?: number; lng?: number };
+          formattedAddress?: string;
+          errorStatus?: string;
+        }>(res).catch(() => ({}))) as {
           location?: { lat?: number; lng?: number };
           formattedAddress?: string;
           errorStatus?: string;

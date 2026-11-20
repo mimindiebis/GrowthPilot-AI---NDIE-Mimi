@@ -1,5 +1,3 @@
-import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
 import { BrandLogo } from './BrandMark';
 import type { SitePageId } from '../types/navigation';
 
@@ -17,30 +15,23 @@ const NAV_TABS: Array<{ id: SitePageId; label: string }> = [
 ];
 
 export function Navbar({ currentPage, onNavigatePage }: NavbarProps) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const go = (pageId: SitePageId, sectionId?: string) => {
-    setMobileMenuOpen(false);
-    onNavigatePage(pageId, sectionId);
-  };
-
   return (
-    <header className="sticky top-0 z-40 border-b border-[#D9DCEB] bg-[#F7F5FA]/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 xl:gap-6 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-[#D9DCEB] bg-white/95 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Zone 1 : Logo de marque (retour Accueil) */}
         <button
           type="button"
-          onClick={() => go('accueil')}
+          onClick={() => onNavigatePage('accueil')}
           className="inline-flex items-center whitespace-nowrap shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8270D8]"
         >
           <BrandLogo variant="lilac" />
         </button>
 
-        {/* Zone 2 : Onglets unifiés des sections principales */}
+        {/* Zone 2 : Navigation typographique directe sur desktop */}
         <nav
           role="tablist"
           aria-label="Navigation principale GrowthPilot AI"
-          className="hidden lg:flex items-center gap-1 xl:gap-1.5"
+          className="hidden lg:flex items-center gap-6"
         >
           {NAV_TABS.map((tab) => {
             const isActive = currentPage === tab.id;
@@ -50,76 +41,69 @@ export function Navbar({ currentPage, onNavigatePage }: NavbarProps) {
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                onClick={() => go(tab.id)}
-                className={`rounded-[10px] px-2.5 xl:px-3 py-1.5 text-[13px] xl:text-sm font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8270D8] ${
+                onClick={() => onNavigatePage(tab.id)}
+                className={`relative py-5 text-sm whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8270D8] ${
                   isActive
-                    ? 'bg-[#E8E2F5] text-[#5B48B6] font-semibold'
-                    : 'text-[#30283E]/80 hover:bg-[#E8E2F5]/60 hover:text-[#30283E]'
+                    ? 'font-semibold text-[#5B48B6]'
+                    : 'font-medium text-[#5E5570] hover:text-[#30283E]'
                 }`}
               >
                 {tab.label}
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[#8270D8]"
+                  />
+                )}
               </button>
             );
           })}
         </nav>
 
-        {/* Zone 3 : CTA principal Diagnostic IA */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Zone 3 : CTA principal toujours accessible */}
+        <div className="flex items-center shrink-0">
           <button
             type="button"
-            onClick={() => go('diagnostic')}
+            onClick={() => onNavigatePage('diagnostic')}
             aria-current={currentPage === 'diagnostic' ? 'page' : undefined}
-            className={`hidden sm:inline-flex items-center justify-center rounded-[12px] px-3.5 xl:px-4 py-2 text-xs xl:text-sm font-semibold text-white shadow-xs transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8270D8] ${
+            className={`inline-flex items-center justify-center rounded-[12px] px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8270D8] ${
               currentPage === 'diagnostic'
                 ? 'bg-[#5B48B6] ring-2 ring-[#B7A9E8]'
                 : 'bg-[#8270D8] hover:bg-[#6E5BC7]'
             }`}
           >
-            Diagnostic gratuit
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-expanded={mobileMenuOpen}
-            aria-label={mobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
-            className="inline-flex lg:hidden items-center justify-center rounded-[12px] border border-[#D9DCEB] bg-white p-2 text-[#30283E] hover:bg-[#E8E2F5] min-h-[44px] min-w-[44px]"
-          >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            <span className="sm:hidden">Diagnostic</span>
+            <span className="hidden sm:inline">Diagnostic gratuit</span>
           </button>
         </div>
       </div>
 
-      {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-[#D9DCEB] bg-white px-4 py-4 space-y-1">
-          {NAV_TABS.map((tab) => {
-            const isActive = currentPage === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => go(tab.id)}
-                className={`block w-full text-left py-2.5 px-3 rounded-lg text-sm font-medium hover:bg-[#E8E2F5]/60 ${
-                  isActive
-                    ? 'text-[#5B48B6] bg-[#E8E2F5]/70 font-semibold'
-                    : 'text-[#30283E]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-          <div className="pt-2">
+      {/* Navigation directe en 1 tap sur mobile & tablette (sans menu tiroir) */}
+      <nav
+        role="tablist"
+        aria-label="Navigation rapide mobile"
+        className="flex lg:hidden items-center gap-1 overflow-x-auto border-t border-[#D9DCEB]/80 bg-[#F7F5FA]/80 px-4 py-1.5"
+      >
+        {NAV_TABS.map((tab) => {
+          const isActive = currentPage === tab.id;
+          return (
             <button
+              key={tab.id}
               type="button"
-              onClick={() => go('diagnostic')}
-              className="w-full rounded-[12px] bg-[#8270D8] px-4 py-3 text-sm font-semibold text-white hover:bg-[#6E5BC7] transition-colors"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => onNavigatePage(tab.id)}
+              className={`rounded-lg px-3 py-1.5 text-xs whitespace-nowrap shrink-0 transition-colors ${
+                isActive
+                  ? 'bg-white text-[#5B48B6] font-semibold shadow-xs border border-[#D9DCEB]'
+                  : 'font-medium text-[#5E5570] hover:text-[#30283E]'
+              }`}
             >
-              Diagnostic gratuit
+              {tab.label}
             </button>
-          </div>
-        </div>
-      )}
+          );
+        })}
+      </nav>
     </header>
   );
 }

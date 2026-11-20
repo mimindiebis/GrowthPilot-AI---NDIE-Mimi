@@ -25,6 +25,7 @@ import {
 } from './data/catalogDefaults';
 import { formatCurrencyEur } from './utils/pricing';
 import { workspaceStorage } from './utils/storage';
+import { parseJsonResponse } from './utils/api';
 import type {
   CommercialSettings,
   CompanyBillingProfile,
@@ -97,7 +98,7 @@ export default function App() {
     try {
       const res = await fetch('/api/catalog');
       if (!res.ok) return;
-      const data = (await res.json()) as PublicCatalogResponse;
+      const data = await parseJsonResponse<PublicCatalogResponse>(res);
       if (Array.isArray(data.services)) setCatalogServices(data.services);
       if (Array.isArray(data.consultingOffers)) setConsultingOffers(data.consultingOffers);
       if (data.settings) setCommercialSettings(data.settings);
@@ -173,7 +174,10 @@ export default function App() {
         body: JSON.stringify(input),
       });
 
-      const payload = await response.json();
+      const payload = await parseJsonResponse<DiagnosticApiResponse & { error?: string }>(
+        response,
+        "L'analyse IA n'a pas pu aboutir. Veuillez vérifier vos informations et réessayer.",
+      );
       if (!response.ok) {
         throw new Error(
           payload.error ||
@@ -398,19 +402,19 @@ export default function App() {
           />
         )}
 
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
-            <div className="md:col-span-5 space-y-3">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
+            <div className="md:col-span-5 space-y-2.5">
               <BrandLogo variant="lilac" />
               <p className="text-xs font-semibold text-[#5B48B6]">Think Growth. Powered by AI.</p>
               <p className="text-sm leading-relaxed text-[#5E5570] max-w-sm">
                 Plateforme hybride d’intelligence artificielle et d’accompagnement marketing B2B
-                conçue pour les PME françaises, dirigeantes et équipes en croissance.
+                pour les PME françaises et leurs dirigeantes.
               </p>
             </div>
 
-            <div className="md:col-span-3 space-y-3">
-              <p className="text-xs font-semibold text-[#30283E]">Navigation</p>
+            <div className="md:col-span-3 space-y-2.5">
+              <p className="text-xs font-semibold text-[#30283E]">Sections</p>
               <ul className="space-y-2 text-sm text-[#5E5570]">
                 <li>
                   <button
@@ -418,7 +422,7 @@ export default function App() {
                     onClick={() => navigateToPage('intelligence')}
                     className="hover:text-[#5B48B6] transition-colors"
                   >
-                    Méthode &amp; Solutions
+                    Intelligence
                   </button>
                 </li>
                 <li>
@@ -428,18 +432,6 @@ export default function App() {
                     className="hover:text-[#5B48B6] transition-colors"
                   >
                     Services &amp; Consulting
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAccompanimentModalMode({ type: 'quote' });
-                      setAccompanimentModalOpen(true);
-                    }}
-                    className="hover:text-[#5B48B6] transition-colors"
-                  >
-                    Devis sur mesure
                   </button>
                 </li>
                 <li>
@@ -457,16 +449,7 @@ export default function App() {
                     onClick={() => navigateToPage('story')}
                     className="hover:text-[#5B48B6] transition-colors"
                   >
-                    À propos &amp; Brand Story
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => navigateToPage('accueil', { sectionId: 'faq' })}
-                    className="hover:text-[#5B48B6] transition-colors"
-                  >
-                    FAQ &amp; Réassurance
+                    À propos
                   </button>
                 </li>
                 <li>
@@ -484,14 +467,14 @@ export default function App() {
                     onClick={() => navigateToPage('admin')}
                     className="hover:text-[#5B48B6] transition-colors"
                   >
-                    Espace administration
+                    Administration
                   </button>
                 </li>
               </ul>
             </div>
 
-            <div className="md:col-span-4 space-y-3">
-              <p className="text-xs font-semibold text-[#30283E]">Informations &amp; contact</p>
+            <div className="md:col-span-4 space-y-2.5">
+              <p className="text-xs font-semibold text-[#30283E]">Contact &amp; informations</p>
               <ul className="space-y-2 text-sm text-[#5E5570]">
                 <li>
                   <button
@@ -503,7 +486,7 @@ export default function App() {
                   </button>
                 </li>
                 <li className="text-xs text-[#5E5570] tabular-nums">
-                  Horaires : Lun – Ven · 9h00 – 18h30 (sur rendez-vous)
+                  Lun – Ven · 9h00 – 18h30 (sur rendez-vous)
                 </li>
                 <li>
                   <a
@@ -519,10 +502,10 @@ export default function App() {
                     onClick={() => setExpertModalOpen(true)}
                     className="hover:text-[#5B48B6] transition-colors"
                   >
-                    Contact &amp; accompagnement
+                    Échanger avec un expert
                   </button>
                 </li>
-                <li>
+                <li className="flex items-center gap-4 pt-1 text-xs">
                   <button
                     type="button"
                     onClick={() => setLegalDoc('mentions')}
@@ -530,21 +513,19 @@ export default function App() {
                   >
                     Mentions légales
                   </button>
-                </li>
-                <li>
                   <button
                     type="button"
                     onClick={() => setLegalDoc('confidentialite')}
                     className="hover:text-[#5B48B6] transition-colors"
                   >
-                    Politique de confidentialité
+                    Confidentialité
                   </button>
                 </li>
               </ul>
             </div>
           </div>
 
-          <div className="mt-10 border-t border-[#D9DCEB] pt-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-xs text-[#5E5570]">
+          <div className="mt-8 border-t border-[#D9DCEB] pt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-xs text-[#5E5570]">
             <p>© {new Date().getFullYear()} GrowthPilot AI. Tous droits réservés.</p>
             <p>Think Growth. Powered by AI.</p>
           </div>

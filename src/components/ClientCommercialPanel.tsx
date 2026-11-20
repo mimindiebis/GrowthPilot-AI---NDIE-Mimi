@@ -22,6 +22,7 @@ import {
   formatCurrencyEur,
   formatVatPercentage,
 } from '../utils/pricing';
+import { parseJsonResponse } from '../utils/api';
 
 interface ClientCommercialPanelProps {
   workspace: UserWorkspaceState;
@@ -91,7 +92,7 @@ export function ClientCommercialPanel({
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ referenceIds: refs }),
     })
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => (res.ok ? parseJsonResponse<ClientRecordsResponse>(res) : null))
       .then((data: ClientRecordsResponse | null) => {
         if (active && data) setRecords(data);
       })
