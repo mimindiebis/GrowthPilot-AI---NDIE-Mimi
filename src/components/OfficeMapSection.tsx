@@ -317,10 +317,8 @@ export function OfficeMapSection({
               <h2 className="mt-2 font-editorial text-3xl sm:text-4xl font-semibold tracking-tight text-[#30283E] text-balance">
                 Nous rencontrer en physique à Paris
               </h2>
-              <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#5E5570]">
-                Au-delà du diagnostic IA, notre équipe vous accueille dans nos bureaux parisiens
-                pour échanger de vive voix sur votre stratégie d’acquisition B2B et votre plan
-                d’action sur 30 jours.
+              <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-[#5E5570]">
+                Échangez de vive voix avec nos consultants dans nos bureaux du 16e arrondissement.
               </p>
             </div>
 

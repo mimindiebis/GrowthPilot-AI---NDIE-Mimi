@@ -98,30 +98,29 @@ export function BrandStoryPage({
         </div>
       </nav>
 
-      {/* SECTION 1 — HERO */}
-      <section className="bg-[#F7F5FA] border-b border-[#D9DCEB]">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-7 space-y-5">
-              <p className="text-xs font-semibold tracking-wide text-[#5B48B6]">
-                Notre histoire <span aria-hidden="true">·</span> Notre vision
-              </p>
-
-              <h1 className="font-editorial text-[clamp(2rem,4vw,3.35rem)] font-semibold leading-[1.1] tracking-tight text-[#30283E] text-balance">
-                Et si la technologie pouvait changer notre façon de voir les choses ?
+      {/* SECTION 1 — LE CONSTAT (ouverture directe sans headline hero) */}
+      <section id="story-constat" className="bg-white py-10 lg:py-14 border-b border-[#D9DCEB]">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <p className="text-xs font-semibold text-[#5B48B6]">01 · Le constat</p>
+              <h1 className="font-editorial text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight tracking-tight text-[#30283E] text-balance">
+                L’ambition ne manque pas. Les moyens pour la concrétiser, parfois.
               </h1>
-
-              <div className="max-w-2xl space-y-3 text-base leading-relaxed text-[#5E5570]">
+              <div className="space-y-3 text-base leading-relaxed text-[#5E5570]">
                 <p>
-                  GrowthPilot AI est née d’une conviction simple : l’intelligence artificielle ne
-                  devrait pas être réservée à ceux qui en maîtrisent déjà les codes, mais être
-                  accessible à toutes celles et ceux qui souhaitent développer leur entreprise.
+                  Attirer les bons clients demande du temps et de la méthode, alors que l’IA reste
+                  souvent perçue comme réservée aux grandes structures.
+                </p>
+                <p className="font-medium text-[#30283E]">
+                  GrowthPilot AI réconcilie la technologie et le terrain pour passer à l’action
+                  vite.
                 </p>
               </div>
             </div>
 
             <div className="lg:col-span-5">
-              <div className="relative mx-auto aspect-square w-full max-w-[290px] flex items-center justify-center group">
+              <div className="relative mx-auto aspect-square w-full max-w-[260px] flex items-center justify-center group">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 rounded-full border border-[#B7A9E8]/65 gp-orbit-image-spin"
@@ -156,35 +155,6 @@ export function BrandStoryPage({
                   />
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 2 — LE CONSTAT */}
-      <section id="story-constat" className="bg-white py-12 lg:py-16 border-b border-[#D9DCEB]">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-            <div className="lg:col-span-5">
-              <p className="text-xs font-semibold text-[#5B48B6]">01 · Le constat</p>
-              <h2 className="mt-2 font-editorial text-2xl sm:text-3xl font-semibold leading-tight tracking-tight text-[#30283E] text-balance">
-                L’ambition ne manque pas. Les moyens pour la concrétiser, parfois.
-              </h2>
-            </div>
-
-            <div className="lg:col-span-7 space-y-4 text-base leading-relaxed text-[#5E5570]">
-              <p>
-                Pour beaucoup de petites entreprises, comprendre son marché, attirer les bons
-                clients et structurer une stratégie demande du temps et des outils souvent perçus
-                comme complexes.
-              </p>
-              <p>
-                Parallèlement, l’intelligence artificielle transforme profondément le marketing — une
-                opportunité majeure qui ne doit pas rester réservée aux grandes structures.
-              </p>
-              <p className="font-medium text-[#30283E]">
-                C’est de ce décalage qu’est née GrowthPilot AI.
-              </p>
             </div>
           </div>
         </div>
@@ -226,17 +196,14 @@ export function BrandStoryPage({
                 À l’origine, une envie d’entreprendre autrement.
               </h2>
 
-              <div className="space-y-3.5 text-base leading-relaxed text-[#30283E]/85">
+              <div className="space-y-3 text-base leading-relaxed text-[#30283E]/85">
                 <p>
-                  Mon parcours dans le commerce, le marketing et la gestion de projet m’a amenée à
-                  me poser une question centrale : comment rendre les nouvelles technologies
-                  réellement utiles et accessibles aux PME qui n’ont pas les ressources d’un grand
-                  groupe ?
+                  Issue du commerce et du marketing, j’ai voulu offrir aux PME un outil aussi
+                  exigeant qu’un cabinet de conseil, mais clair et activable dès le premier jour.
                 </p>
                 <p>
-                  J’ai voulu réunir le marketing, la créativité, l’innovation et l’intelligence
-                  artificielle pour bâtir un outil à la fois exigeant, clair et immédiatement
-                  activable.
+                  Notre équipe parisienne allie créativité, IA et accompagnement humain pour
+                  transformer vos priorités en résultats concrets.
                 </p>
               </div>
             </div>
@@ -256,9 +223,8 @@ export function BrandStoryPage({
               « L’innovation doit être une opportunité pour tout le monde. »
             </blockquote>
             <p className="text-base leading-relaxed text-[#5E5570]">
-              Nous croyons particulièrement à la capacité des femmes à prendre toute leur place dans
-              l’entrepreneuriat, l’innovation et les métiers technologiques — en rendant les outils
-              stratégiques compréhensibles et concrets.
+              Nous défendons l’entrepreneuriat inclusif, notamment la place des femmes dans la tech,
+              avec des outils stratégiques transparents et immédiatement utiles.
             </p>
           </div>
 

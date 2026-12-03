@@ -215,8 +215,8 @@ export function CommercialCatalogSection({
             <h1 className="mt-1.5 font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-[#30283E] text-balance">
               Formations, audits et accompagnements
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-[#5E5570]">
-              Filtrez nos prestations ponctuelles et accompagnements mensuels par prix, durée et thème.
+            <p className="mt-1.5 text-sm text-[#5E5570]">
+              Trouvez le format idéal selon votre budget, votre durée et votre objectif.
             </p>
           </div>
 
@@ -411,7 +411,7 @@ export function CommercialCatalogSection({
                       <h2 className="mt-2.5 text-lg font-bold text-[#30283E]">
                         {service.name}
                       </h2>
-                      <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#5E5570]">
+                      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[#5E5570]">
                         {service.presentation}
                       </p>
 

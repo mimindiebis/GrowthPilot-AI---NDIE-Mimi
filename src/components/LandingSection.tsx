@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
   AlertCircle,
@@ -9,12 +9,16 @@ import {
   CalendarDays,
   Check,
   ChevronDown,
-  ClipboardList,
   Compass,
   Cpu,
   Download,
+  Layers,
+  Pause,
+  Play,
   Search,
   Target,
+  TrendingUp,
+  Users,
   Workflow,
 } from 'lucide-react';
 import type { DiagnosticInput, UserWorkspaceState } from '../types/diagnostic';
@@ -26,9 +30,8 @@ import type {
 } from '../types/commercial';
 import type { SitePageId } from '../types/navigation';
 import { countTotalPlanActions } from '../utils/storage';
-import { BrandMark, OrbitLoader } from './BrandMark';
+import { OrbitLoader } from './BrandMark';
 import { CommercialCatalogSection } from './CommercialCatalogSection';
-import heroOrbitImg from '../assets/images/hero_orbit_soft_lilac_1794565909993.jpg';
 import parisReceptionLoungeImg from '../assets/images/paris_reception_lounge_1795166924484.jpg';
 import teamWorkshopImg from '../assets/images/team_strategy_workshop_1795166447079.jpg';
 import teamDigitalDuoImg from '../assets/images/team_digital_duo_1795166446846.jpg';
@@ -67,10 +70,10 @@ const SECTORS = [
 ];
 
 const COMPANY_SIZES = [
+  'Moins de 10 salariés',
   '10 à 25 salariés',
   '26 à 50 salariés',
   '51 à 100 salariés',
-  'Moins de 10 salariés',
   'Plus de 100 salariés',
 ];
 
@@ -106,35 +109,175 @@ const DIGITAL_MATURITY_OPTIONS = [
 ];
 
 const GOAL_SUGGESTIONS = [
-  'Générer plus de leads qualifiés chaque mois',
-  'Réduire le coût d’acquisition et raccourcir le cycle de vente',
-  'Structurer une prospection B2B prévisible hors réseau personnel',
+  {
+    short: 'Plus de leads qualifiés',
+    full: 'Générer plus de leads qualifiés chaque mois',
+  },
+  {
+    short: 'Cycle de vente plus court',
+    full: 'Réduire le coût d’acquisition et raccourcir le cycle de vente',
+  },
+  {
+    short: 'Prospection prévisible',
+    full: 'Structurer une prospection B2B prévisible hors réseau personnel',
+  },
 ];
 
 const CHALLENGE_SUGGESTIONS = [
-  'Nos actions marketing génèrent peu de rendez-vous commerciaux qualifiés et nous manquons de visibilité sur le ROI.',
-  'Notre prospection repose uniquement sur les commerciaux sans flux entrant régulier via LinkedIn ou le SEO.',
-  'Nous avons du mal à convertir les demandes entrantes en opportunités signées et à mesurer nos KPI.',
+  {
+    short: 'Peu de RDV qualifiés',
+    full: 'Nos actions marketing génèrent peu de rendez-vous commerciaux qualifiés et nous manquons de visibilité sur le ROI.',
+  },
+  {
+    short: 'Dépendance au réseau',
+    full: 'Notre prospection repose uniquement sur les commerciaux sans flux entrant régulier via LinkedIn ou le SEO.',
+  },
+  {
+    short: 'Conversion & suivi KPI',
+    full: 'Nous avons du mal à convertir les demandes entrantes en opportunités signées et à mesurer nos KPI.',
+  },
 ];
 
-const B2B_PAIN_POINTS = [
+const VALUE_HIGHLIGHTS = [
   {
     number: '01',
-    title: 'Manque de temps et de ressources dédiées',
-    description:
-      'Les équipes PME jonglent entre développement commercial, livraison et communication sans pouvoir tester chaque nouvel outil d’IA.',
+    title: 'Score de clarté / 100',
+    description: 'Identifiez en 30 secondes vos leviers d’acquisition les plus rentables.',
   },
   {
     number: '02',
-    title: 'Prospection peu structurée et dépendante du réseau',
-    description:
-      'Générer un flux régulier de leads B2B qualifiés reste difficile lorsque les actions LinkedIn, SEO ou e-mailing manquent de feuille de route.',
+    title: 'Feuille de route 30 jours',
+    description: 'Des actions hebdomadaires concrètes, sans jargon ni superflu.',
   },
   {
     number: '03',
-    title: 'Visibilité limitée sur les priorités et le ROI',
-    description:
-      'Sans diagnostic clair ni indicateurs adaptés, il est complexe de savoir quels chantiers marketing prioriser dans les 30 prochains jours.',
+    title: 'IA + Experts parisiens',
+    description: 'Un copilote quotidien et des consultants mobilisables à la carte.',
+  },
+];
+
+const METHOD_5_STEPS = [
+  {
+    number: '01',
+    title: 'Profil express',
+    timing: '30 secondes',
+    detail: 'Secteur, taille d’entreprise, canaux actifs et priorité commerciale.',
+  },
+  {
+    number: '02',
+    title: 'Audit sur 5 piliers',
+    timing: 'Score / 100',
+    detail: 'Évaluation IA argumentée de vos 5 leviers d’acquisition sans jargon.',
+  },
+  {
+    number: '03',
+    title: 'Plan d’action 30 jours',
+    timing: '4 semaines',
+    detail: '3 priorités immédiates déclinées en actions hebdomadaires concrètes.',
+  },
+  {
+    number: '04',
+    title: 'Production IA guidée',
+    timing: 'Livrables prêts',
+    detail: 'Messages LinkedIn, séquences e-mail et pages rédigés sur votre contexte.',
+  },
+  {
+    number: '05',
+    title: 'Pilotage & relais humain',
+    timing: 'Paris 16e & visio',
+    detail: 'Suivi de vos KPI, export PDF et appui d’un consultant senior à la carte.',
+  },
+];
+
+const FIVE_PILLARS = [
+  {
+    number: '01',
+    title: 'Acquisition & Prospection',
+    detail: 'Flux de rendez-vous qualifiés, ciblage ICP, LinkedIn et séquences outbound.',
+  },
+  {
+    number: '02',
+    title: 'SEO & Visibilité GEO',
+    detail: 'Positionnement Google B2B et citabilité dans les réponses des moteurs IA.',
+  },
+  {
+    number: '03',
+    title: 'Contenu & Communication',
+    detail: 'Proposition de valeur claire, preuves clients et prise de parole experte.',
+  },
+  {
+    number: '04',
+    title: 'Automatisation & CRM',
+    detail: 'Centralisation des leads, workflows de relance et propreté du pipeline.',
+  },
+  {
+    number: '05',
+    title: 'Mesure de la performance',
+    detail: 'Coût d’acquisition, taux de transformation et tableau de bord direction.',
+  },
+];
+
+const PLATFORM_TOOLS = [
+  {
+    name: 'Moteur de diagnostic 5 piliers',
+    detail: 'Calcule votre score / 100 et isole vos 3 blocages prioritaires.',
+  },
+  {
+    name: 'Growth Planner 30 jours',
+    detail: 'Feuille de route interactive semaine par semaine avec durées estimées.',
+  },
+  {
+    name: 'Assistant IA contextualisé',
+    detail: 'Rédige vos messages LinkedIn, e-mails de prospection et pages offres.',
+  },
+  {
+    name: 'Référentiel KPI & Export PDF',
+    detail: 'Synthèse prête à partager avec votre direction ou vos équipes commerciales.',
+  },
+];
+
+const CLIENT_STACK_TOOLS = [
+  'LinkedIn & Sales Navigator',
+  'HubSpot / Pipedrive / Notion',
+  'Google Search Console',
+  'GA4 / Matomo',
+  'Outils d’e-mailing B2B',
+];
+
+const EXPECTED_RESULTS = [
+  {
+    horizon: 'En 30 secondes',
+    title: 'Clarté stratégique immédiate',
+    detail: 'Un score sur 100 argumenté, la note de chacun des 5 piliers et vos 3 priorités.',
+  },
+  {
+    horizon: 'À 30 jours',
+    title: 'Exécution cadrée sans dispersion',
+    detail: 'Plan hebdomadaire suivi pas à pas, premiers messages lancés et KPI définis.',
+  },
+  {
+    horizon: 'À 90 jours (avec relais conseil)',
+    title: 'Pipeline B2B structuré et mesurable',
+    detail: 'Séquences actives, CRM fiabilisé et réduction du temps passé en tâches manuelles.',
+  },
+];
+
+const ACCOMPANYING_TEAM = [
+  {
+    role: 'La Fondatrice & Direction Conseil',
+    focus: 'Cadrage dirigeant, positionnement B2B et arbitrage des priorités commerciales.',
+  },
+  {
+    role: 'Consultants Acquisition & Outbound',
+    focus: 'Prospection LinkedIn, séquences multi-canales et conversion en rendez-vous.',
+  },
+  {
+    role: 'Spécialistes SEO / GEO & Contenu',
+    focus: 'Visibilité Google, présence dans les réponses IA et calendrier éditorial.',
+  },
+  {
+    role: 'Architectes CRM & Analytics',
+    focus: 'Déploiement HubSpot/Pipedrive, automatisations RGPD et tableaux de bord KPI.',
   },
 ];
 
@@ -142,27 +285,22 @@ const FAQ_ITEMS = [
   {
     question: "À qui s'adresse GrowthPilot AI ?",
     answer:
-      'GrowthPilot AI accompagne les dirigeantes, entrepreneurs, responsables marketing et commerciaux de PME B2B françaises (notamment de 10 à 100 collaborateurs dans le SaaS, les services professionnels et l’industrie).',
+      'Aux dirigeantes, fondateurs et équipes commerciales de PME B2B qui veulent structurer leur acquisition sans complexité.',
   },
   {
-    question: 'Comment fonctionne le diagnostic ?',
+    question: 'Combien de temps prend le diagnostic ?',
     answer:
-      'Vous renseignez un questionnaire progressif en deux étapes sur votre entreprise et votre situation marketing. L’IA analyse cinq domaines clés et génère votre score sur 100, vos recommandations et un plan d’action sur 30 jours.',
+      'Moins de 30 secondes en deux étapes rapides pour obtenir votre score sur 100, l’analyse des 5 piliers et votre plan d’action.',
   },
   {
-    question: "Faut-il avoir des connaissances en intelligence artificielle ?",
+    question: 'Est-ce vraiment gratuit et sans engagement ?',
     answer:
-      'Non. L’interface, le plan hebdomadaire et l’assistant IA sont conçus pour une prise en main immédiate, sans jargon technique ni paramétrage complexe.',
+      'Oui. Le diagnostic IA, le plan sur 30 jours, l’assistant et l’export PDF sont 100 % gratuits. L’accompagnement humain à Paris 16e ou en visio reste optionnel.',
   },
   {
-    question: 'Le diagnostic est-il gratuit ?',
+    question: 'Mes données restent-elles confidentielles ?',
     answer:
-      'Oui. Le diagnostic marketing IA, le plan d’action sur 30 jours, l’assistant conversationnel et l’export PDF sont entièrement gratuits. L’accompagnement par un expert humain reste optionnel.',
-  },
-  {
-    question: 'Mes informations sont-elles confidentielles ?',
-    answer:
-      'Oui. Vos réponses servent exclusivement à générer votre diagnostic et votre espace de travail. Elles ne sont ni revendues ni partagées à des tiers.',
+      'Oui. Vos réponses servent uniquement à générer votre espace privé et ne sont jamais partagées ni revendues.',
   },
 ];
 
@@ -203,7 +341,30 @@ export function LandingSection({
 
   const [validationError, setValidationError] = useState<string | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
-  const [orbitImageFailed, setOrbitImageFailed] = useState(false);
+  const [isVideoPaused, setIsVideoPaused] = useState(false);
+  const [isVideoReady, setIsVideoReady] = useState(false);
+  const [videoBufferPct, setVideoBufferPct] = useState(12);
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
+
+  const handleVideoProgress = () => {
+    const video = heroVideoRef.current;
+    if (!video || !video.duration || video.buffered.length === 0) return;
+    const bufferedEnd = video.buffered.end(video.buffered.length - 1);
+    const pct = Math.min(100, Math.max(12, Math.round((bufferedEnd / video.duration) * 100)));
+    setVideoBufferPct(pct);
+  };
+
+  const toggleHeroVideo = () => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      void video.play();
+      setIsVideoPaused(false);
+    } else {
+      video.pause();
+      setIsVideoPaused(true);
+    }
+  };
 
   const hasSavedDiagnostic = Boolean(savedWorkspace.lastDiagnostic);
   const savedTotalActions = countTotalPlanActions(savedWorkspace.lastDiagnostic);
@@ -258,118 +419,148 @@ export function LandingSection({
         <>
           <section
             id="accueil"
-            className="bg-[#F7F5FA] border-b border-[#D9DCEB]"
+            className="relative flex min-h-[calc(100svh-6.5rem)] lg:min-h-[calc(100svh-4rem)] flex-col justify-between overflow-hidden bg-[#201830] border-b border-[#D9DCEB]"
           >
-            <div className="mx-auto max-w-6xl px-4 pt-8 pb-12 sm:px-6 lg:px-8 lg:pt-12 lg:pb-16">
-              {hasSavedDiagnostic && savedWorkspace.lastDiagnostic && (
-                <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[#D9DCEB] bg-white px-4 py-2.5 text-xs sm:text-sm">
-                  <div className="text-[#30283E]">
-                    <span className="font-semibold text-[#5B48B6]">Diagnostic en cours</span>{' '}
-                    <span aria-hidden="true">·</span>{' '}
-                    {savedWorkspace.lastDiagnostic.input.companyName ||
-                      savedWorkspace.lastDiagnostic.input.sector}{' '}
-                    <span aria-hidden="true">·</span>{' '}
-                    <span className="font-mono tabular-nums text-[#5E5570]">
-                      {savedCompletedCount}/{savedTotalActions} actions
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={onResumeWorkspace}
-                    className="inline-flex items-center gap-1.5 font-semibold text-[#5B48B6] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
-                  >
-                    <span>Ouvrir mon espace</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
+            {/* Vidéo plein écran en arrière-plan illustrant le concept, l'atelier parisien et l'accompagnement */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+              <video
+                ref={heroVideoRef}
+                className="h-full w-full object-cover"
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="auto"
+                poster="/videos/hero-poster.jpg"
+                onProgress={handleVideoProgress}
+                onCanPlay={() => {
+                  setVideoBufferPct(100);
+                  setIsVideoReady(true);
+                }}
+                onPlaying={() => setIsVideoReady(true)}
+              >
+                <source src="/videos/hero-concept.mp4?v=2" type="video/mp4" />
+              </video>
+              <div className="absolute inset-0 bg-gradient-to-r from-[#1D162B]/84 via-[#261E38]/62 to-[#1D162B]/32" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1D162B]/75 via-transparent to-[#1D162B]/30" />
+              {!isVideoReady && (
+                <div className="absolute inset-x-0 bottom-0 h-1 bg-white/15">
+                  <div
+                    className="h-full bg-[#B7A9E8] transition-all duration-300"
+                    style={{ width: `${videoBufferPct}%` }}
+                  />
                 </div>
               )}
+            </div>
 
-              <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
-                <div className="lg:col-span-7">
-                  <p className="text-xs font-semibold tracking-wide text-[#5B48B6]">
-                    Think Growth. Powered by AI.
-                  </p>
-
-                  <h1 className="mt-3 font-editorial text-[clamp(2.15rem,4.2vw,3.55rem)] font-semibold leading-[1.08] tracking-tight text-[#30283E] text-balance">
-                    Transformez vos ambitions en croissance.
-                  </h1>
-
-                  <p className="mt-4 max-w-xl text-base leading-relaxed text-[#5E5570]">
-                    GrowthPilot AI combine intelligence artificielle, stratégie marketing et
-                    expertise humaine pour structurer votre acquisition B2B et passer à l’action.
-                  </p>
-
-                  <div className="mt-7 flex flex-wrap items-center gap-3.5">
+            <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-between px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+              <div>
+                {hasSavedDiagnostic && savedWorkspace.lastDiagnostic && (
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-white/20 bg-white/95 px-4 py-2.5 text-xs sm:text-sm shadow-sm backdrop-blur-md">
+                    <div className="text-[#30283E]">
+                      <span className="font-semibold text-[#5B48B6]">Diagnostic en cours</span>{' '}
+                      <span aria-hidden="true">·</span>{' '}
+                      {savedWorkspace.lastDiagnostic.input.companyName ||
+                        savedWorkspace.lastDiagnostic.input.sector}{' '}
+                      <span aria-hidden="true">·</span>{' '}
+                      <span className="font-mono tabular-nums text-[#5E5570]">
+                        {savedCompletedCount}/{savedTotalActions} actions
+                      </span>
+                    </div>
                     <button
                       type="button"
-                      onClick={() => onNavigatePage('diagnostic')}
-                      className="inline-flex items-center justify-center gap-2 rounded-[12px] bg-[#8270D8] px-6 py-3 text-sm font-semibold text-white shadow-xs hover:bg-[#6E5BC7] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8270D8]"
+                      onClick={onResumeWorkspace}
+                      className="inline-flex items-center gap-1.5 font-semibold text-[#5B48B6] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
                     >
-                      <span>Réaliser mon diagnostic gratuit</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => onNavigatePage('services')}
-                      className="inline-flex items-center justify-center rounded-[12px] border border-[#D9DCEB] bg-white px-5 py-3 text-sm font-semibold text-[#30283E] hover:bg-[#E8E2F5]/60 transition-colors whitespace-nowrap shrink-0"
-                    >
-                      Services &amp; Consulting
+                      <span>Ouvrir mon espace</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   </div>
+                )}
+              </div>
 
-                  <p className="mt-5 text-xs text-[#5E5570]">
-                    Diagnostic B2B gratuit <span aria-hidden="true">·</span> Plan d’action 30
-                    jours <span aria-hidden="true">·</span> Sans création de compte
-                  </p>
+              <div className="my-auto max-w-3xl py-8">
+                <p className="text-xs font-semibold tracking-wide text-[#D8CEF6]">
+                  Think Growth. Powered by AI.
+                </p>
+
+                <h1 className="mt-3 font-editorial text-[clamp(2.45rem,5vw,4.35rem)] font-semibold leading-[1.06] tracking-tight text-white text-balance drop-shadow-xs">
+                  Transformez vos ambitions en croissance.
+                </h1>
+
+                <p className="mt-4 max-w-xl text-base sm:text-lg leading-relaxed text-[#F1ECF9]/95">
+                  L’IA stratégique et nos experts parisiens pour structurer votre acquisition B2B en
+                  30 jours.
+                </p>
+
+                <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                  <button
+                    type="button"
+                    onClick={() => onNavigatePage('diagnostic')}
+                    className="inline-flex items-center justify-center gap-2 rounded-[12px] bg-[#8270D8] px-6 py-3.5 text-sm font-semibold text-white shadow-md hover:bg-[#6E5BC7] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B7A9E8]"
+                  >
+                    <span>Démarrer mon diagnostic gratuit</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onNavigatePage('services')}
+                    className="inline-flex items-center justify-center rounded-[12px] border border-white/35 bg-white/15 px-5 py-3.5 text-sm font-semibold text-white backdrop-blur-sm hover:bg-white/25 transition-colors whitespace-nowrap shrink-0"
+                  >
+                    Services &amp; Consulting
+                  </button>
                 </div>
 
-                {/* Illustration Orbit 3D translucide lilas en rotation continue */}
-                <div className="lg:col-span-5">
-                  <div className="relative mx-auto aspect-square w-full max-w-[330px] flex items-center justify-center group">
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 rounded-full border border-[#B7A9E8]/65 gp-orbit-image-spin"
-                    >
-                      <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 h-3 w-3 rounded-full bg-[#8270D8] shadow-xs" />
-                    </div>
+                <p className="mt-6 text-xs text-[#E8E2F5]/90">
+                  Résultat en 30 secondes <span aria-hidden="true">·</span> Plan d’action 30 jours{' '}
+                  <span aria-hidden="true">·</span> Sans inscription
+                </p>
+              </div>
 
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-3 rounded-full border border-[#8270D8]/35 gp-ring-spin-ccw"
-                    >
-                      <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full bg-[#B7A9E8]" />
-                    </div>
-
-                    <div className="relative h-[82%] w-[82%] overflow-hidden rounded-full border-2 border-white bg-white shadow-(--shadow-soft)">
-                      {!orbitImageFailed ? (
-                        <div className="h-full w-full gp-orbit-image-spin">
-                          <img
-                            src={heroOrbitImg}
-                            alt="Symbole 3D Orbit en verre dépoli lilas symbolisant la synergie entre données, intelligence artificielle et croissance"
-                            referrerPolicy="no-referrer"
-                            onError={() => setOrbitImageFailed(true)}
-                            className="h-full w-full object-cover scale-[1.32]"
-                          />
-                        </div>
-                      ) : (
-                        <div className="flex h-full w-full flex-col items-center justify-center bg-[#F7F5FA] p-8">
-                          <BrandMark className="h-24 w-24" variant="lilac" />
-                        </div>
-                      )}
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle,transparent_54%,rgba(232,226,245,0.42)_84%,rgba(247,245,250,0.92)_100%)]"
-                      />
-                    </div>
-                  </div>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/20 pt-4 text-xs text-[#E8E2F5]/90">
+                <div className="flex items-center gap-4">
+                  <span>PME B2B · Paris 16e &amp; distanciel</span>
+                  <button
+                    type="button"
+                    onClick={toggleHeroVideo}
+                    aria-label={
+                      isVideoPaused
+                        ? 'Lire la vidéo d’arrière-plan'
+                        : 'Mettre la vidéo d’arrière-plan en pause'
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-white/20 transition-colors"
+                  >
+                    {isVideoPaused ? (
+                      <>
+                        <Play className="h-3 w-3" />
+                        <span>Lire</span>
+                      </>
+                    ) : (
+                      <>
+                        <Pause className="h-3 w-3" />
+                        <span>Pause</span>
+                      </>
+                    )}
+                  </button>
                 </div>
+
+                <a
+                  href="#accueil-contenu"
+                  className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-[#D8CEF6] transition-colors"
+                >
+                  <span>Découvrir la méthode</span>
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </a>
               </div>
             </div>
           </section>
 
           {/* Bande unique Constat & Valeur */}
-          <section className="bg-white py-12 lg:py-16 border-b border-[#D9DCEB]">
+          <section
+            id="accueil-contenu"
+            className="bg-white py-12 lg:py-16 border-b border-[#D9DCEB]"
+          >
             <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-10">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                 <div className="max-w-2xl">
@@ -378,27 +569,26 @@ export function LandingSection({
                     Passer des suppositions à un plan marketing lisible en 30 jours
                   </h2>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onNavigatePage('intelligence')}
+                <a
+                  href="#methode-5-etapes"
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#5B48B6] hover:underline underline-offset-4 self-start lg:self-auto"
                 >
-                  <span>Découvrir la méthode complète</span>
+                  <span>Voir la méthode en 5 étapes</span>
                   <ArrowRight className="h-4 w-4" />
-                </button>
+                </a>
               </div>
 
               <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-                {B2B_PAIN_POINTS.map((item) => (
+                {VALUE_HIGHLIGHTS.map((item) => (
                   <div
                     key={item.number}
-                    className="rounded-[18px] border border-[#D9DCEB] bg-[#F7F5FA]/60 p-6"
+                    className="rounded-[18px] border border-[#D9DCEB] bg-[#F7F5FA]/60 p-5"
                   >
                     <span className="font-mono text-xs font-semibold text-[#5B48B6] tabular-nums">
                       {item.number}.
                     </span>
-                    <h3 className="mt-2 text-base font-bold text-[#30283E]">{item.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#5E5570]">
+                    <h3 className="mt-1.5 text-base font-bold text-[#30283E]">{item.title}</h3>
+                    <p className="mt-1 text-sm text-[#5E5570]">
                       {item.description}
                     </p>
                   </div>
@@ -458,8 +648,211 @@ export function LandingSection({
             </div>
           </section>
 
+          {/* PARTIE DÉDIÉE : MÉTHODE EN 5 ÉTAPES, 5 PILIERS, OUTILS, RÉSULTATS & ÉQUIPE */}
+          <section
+            id="methode-5-etapes"
+            className="bg-[#F7F5FA] py-12 lg:py-16 border-b border-[#D9DCEB]"
+          >
+            <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-12">
+              {/* 1. La méthode en 5 étapes */}
+              <div className="space-y-6">
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                  <div className="max-w-2xl">
+                    <p className="text-xs font-semibold text-[#5B48B6]">
+                      La méthode GrowthPilot AI en 5 étapes
+                    </p>
+                    <h2 className="mt-1.5 font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-[#30283E] text-balance">
+                      Du diagnostic express à l’exécution pilotée, sans friction
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigatePage('diagnostic')}
+                    className="inline-flex items-center gap-2 rounded-[12px] bg-[#8270D8] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#6E5BC7] transition-colors whitespace-nowrap shrink-0 self-start lg:self-auto"
+                  >
+                    <span>Démarrer à l’étape 01</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+                  {METHOD_5_STEPS.map((item) => (
+                    <div
+                      key={item.number}
+                      className="flex flex-col justify-between rounded-[16px] border border-[#D9DCEB] bg-white p-4"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-xs font-semibold text-[#5B48B6] tabular-nums">
+                            {item.number}.
+                          </span>
+                          <span className="text-[11px] font-medium text-[#5E5570]">
+                            {item.timing}
+                          </span>
+                        </div>
+                        <h3 className="mt-2.5 text-sm font-bold text-[#30283E]">{item.title}</h3>
+                        <p className="mt-1 text-xs leading-relaxed text-[#5E5570]">{item.detail}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* 2. Les 5 piliers analysés + Quels outils ? */}
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
+                <div className="lg:col-span-7 flex flex-col justify-between rounded-[20px] border border-[#D9DCEB] bg-white p-6">
+                  <div>
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#5B48B6]">
+                      <Layers className="h-4 w-4" />
+                      <span>Les 5 piliers évalués</span>
+                    </div>
+                    <h3 className="mt-1.5 font-editorial text-xl sm:text-2xl font-semibold text-[#30283E]">
+                      Cinq domaines clés passés au crible
+                    </h3>
+
+                    <div className="mt-5 divide-y divide-[#D9DCEB]">
+                      {FIVE_PILLARS.map((pillar) => (
+                        <div
+                          key={pillar.number}
+                          className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
+                        >
+                          <div className="flex items-baseline gap-2.5 shrink-0">
+                            <span className="font-mono text-xs font-semibold text-[#5B48B6] tabular-nums">
+                              {pillar.number}.
+                            </span>
+                            <span className="text-sm font-bold text-[#30283E]">{pillar.title}</span>
+                          </div>
+                          <p className="text-xs sm:text-right text-[#5E5570]">{pillar.detail}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-5 flex flex-col justify-between rounded-[20px] border border-[#D9DCEB] bg-white p-6">
+                  <div>
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#5B48B6]">
+                      <Cpu className="h-4 w-4" />
+                      <span>Quels outils ?</span>
+                    </div>
+                    <h3 className="mt-1.5 font-editorial text-xl sm:text-2xl font-semibold text-[#30283E]">
+                      4 outils inclus + votre stack existante
+                    </h3>
+
+                    <div className="mt-4 space-y-3">
+                      {PLATFORM_TOOLS.map((tool) => (
+                        <div
+                          key={tool.name}
+                          className="rounded-[12px] border border-[#D9DCEB]/80 bg-[#F7F5FA]/70 px-3.5 py-2.5"
+                        >
+                          <p className="text-xs font-bold text-[#30283E]">{tool.name}</p>
+                          <p className="mt-0.5 text-xs text-[#5E5570]">{tool.detail}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-5 border-t border-[#D9DCEB] pt-4">
+                    <p className="text-[11px] font-semibold text-[#5B48B6]">
+                      Outils clients structurés lors des audits :
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#5E5570]">
+                      {CLIENT_STACK_TOOLS.join(' · ')}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* 3. Quels résultats ? + Qui accompagne les clients ? */}
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
+                <div className="lg:col-span-5 flex flex-col justify-between rounded-[20px] border border-[#D9DCEB] bg-white p-6">
+                  <div>
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#5B48B6]">
+                      <TrendingUp className="h-4 w-4" />
+                      <span>Quels résultats ?</span>
+                    </div>
+                    <h3 className="mt-1.5 font-editorial text-xl sm:text-2xl font-semibold text-[#30283E]">
+                      Des livrables concrets à chaque cap
+                    </h3>
+
+                    <div className="mt-5 space-y-4">
+                      {EXPECTED_RESULTS.map((res) => (
+                        <div
+                          key={res.horizon}
+                          className="border-b border-[#D9DCEB]/80 pb-3.5 last:border-b-0 last:pb-0"
+                        >
+                          <p className="text-[11px] font-semibold text-[#5B48B6]">{res.horizon}</p>
+                          <p className="mt-0.5 text-sm font-bold text-[#30283E]">{res.title}</p>
+                          <p className="mt-0.5 text-xs leading-relaxed text-[#5E5570]">
+                            {res.detail}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-7 flex flex-col justify-between rounded-[20px] border border-[#D9DCEB] bg-white p-6">
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-[#5B48B6]">
+                        <Users className="h-4 w-4" />
+                        <span>Qui vous accompagne ?</span>
+                      </div>
+                      <span className="text-xs text-[#5E5570]">
+                        Paris 16e (210 Av. de Versailles) &amp; visio
+                      </span>
+                    </div>
+
+                    <h3 className="mt-1.5 font-editorial text-xl sm:text-2xl font-semibold text-[#30283E]">
+                      La fondatrice et une équipe pluridisciplinaire senior
+                    </h3>
+
+                    <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                      {ACCOMPANYING_TEAM.map((member) => (
+                        <div
+                          key={member.role}
+                          className="rounded-[14px] border border-[#D9DCEB] bg-[#F7F5FA]/60 p-3.5"
+                        >
+                          <p className="text-xs font-bold text-[#30283E]">{member.role}</p>
+                          <p className="mt-1 text-xs leading-relaxed text-[#5E5570]">
+                            {member.focus}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#D9DCEB] pt-4">
+                    <p className="text-xs text-[#5E5570]">
+                      Session 1h (180 € HT) <span aria-hidden="true">·</span> Audits par pilier{' '}
+                      <span aria-hidden="true">·</span> Pilotage mensuel
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={onOpenExpertModal}
+                        className="rounded-[10px] border border-[#D9DCEB] bg-white px-3.5 py-2 text-xs font-semibold text-[#30283E] hover:bg-[#E8E2F5]/50 transition-colors whitespace-nowrap shrink-0"
+                      >
+                        Échanger avec un expert
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onNavigatePage('services')}
+                        className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#8270D8] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#6E5BC7] transition-colors whitespace-nowrap shrink-0"
+                      >
+                        <span>Voir les tarifs &amp; formats</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
           {/* Questions fréquentes (compacte) */}
-          <section id="faq" className="bg-[#F7F5FA] py-12 lg:py-14">
+          <section id="faq" className="bg-white py-12 lg:py-14">
             <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                 <div>
@@ -526,7 +919,7 @@ export function LandingSection({
                 <div className="max-w-2xl">
                   <p className="text-xs font-semibold text-[#5B48B6]">Growth Intelligence</p>
                   <h1 className="mt-1.5 font-editorial text-3xl sm:text-4xl font-semibold tracking-tight text-[#30283E] text-balance">
-                    Trois étapes pour structurer votre acquisition B2B
+                    Une méthode en 5 étapes, du diagnostic à l’exécution
                   </h1>
                 </div>
                 <button
@@ -539,51 +932,19 @@ export function LandingSection({
                 </button>
               </div>
 
-              <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
-                <article className="gp-card p-6">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-semibold text-[#5B48B6] tabular-nums">
-                      01. Analysez
-                    </span>
-                    <ClipboardList className="h-4 w-4 text-[#8270D8]" />
-                  </div>
-                  <h2 className="mt-3 text-base font-bold text-[#30283E]">
-                    Décrivez votre profil en 2 étapes
-                  </h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#5E5570]">
-                    Secteur, taille, canaux actuels, objectif prioritaire et point de friction.
-                  </p>
-                </article>
-
-                <article className="gp-card p-6">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-semibold text-[#5B48B6] tabular-nums">
-                      02. Découvrez
-                    </span>
-                    <Cpu className="h-4 w-4 text-[#8270D8]" />
-                  </div>
-                  <h2 className="mt-3 text-base font-bold text-[#30283E]">
-                    Recevez votre diagnostic sur 5 axes
-                  </h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#5E5570]">
-                    Score de maturité argumenté sur 100 et trois leviers calibrés pour votre PME.
-                  </p>
-                </article>
-
-                <article className="gp-card p-6">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-semibold text-[#5B48B6] tabular-nums">
-                      03. Développez
-                    </span>
-                    <Target className="h-4 w-4 text-[#8270D8]" />
-                  </div>
-                  <h2 className="mt-3 text-base font-bold text-[#30283E]">
-                    Passez à l’action sur 30 jours
-                  </h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#5E5570]">
-                    Plan hebdomadaire, assistant IA dédié et appui d’un expert humain à la demande.
-                  </p>
-                </article>
+              <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                {METHOD_5_STEPS.map((item) => (
+                  <article key={item.number} className="gp-card p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-semibold text-[#5B48B6] tabular-nums">
+                        {item.number}.
+                      </span>
+                      <span className="text-[11px] font-medium text-[#5E5570]">{item.timing}</span>
+                    </div>
+                    <h2 className="mt-2.5 text-sm font-bold text-[#30283E]">{item.title}</h2>
+                    <p className="mt-1 text-xs leading-relaxed text-[#5E5570]">{item.detail}</p>
+                  </article>
+                ))}
               </div>
             </div>
           </section>
@@ -593,74 +954,70 @@ export function LandingSection({
               <div className="max-w-2xl">
                 <p className="text-xs font-semibold text-[#5B48B6]">Outils inclus</p>
                 <h2 className="mt-1.5 font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-[#30283E] text-balance">
-                  Tout pour piloter votre croissance au quotidien
+                  L’essentiel pour piloter votre acquisition
                 </h2>
               </div>
 
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                <div className="rounded-[18px] border border-[#D9DCEB] bg-[#F7F5FA]/60 p-6">
-                  <div className="flex items-center gap-2.5 text-[#5B48B6]">
+                <div className="rounded-[18px] border border-[#D9DCEB] bg-[#F7F5FA]/60 p-5">
+                  <div className="flex items-center gap-2 text-[#5B48B6]">
                     <BarChart3 className="h-4 w-4" />
-                    <span className="text-xs font-semibold">Diagnostic multi-domaines</span>
+                    <span className="text-xs font-semibold">Diagnostic 5 piliers</span>
                   </div>
-                  <h3 className="mt-3 text-lg font-bold text-[#30283E]">
-                    Évaluation sur 5 piliers B2B
+                  <h3 className="mt-2.5 text-base font-bold text-[#30283E]">
+                    Acquisition, SEO/GEO, Contenu, CRM &amp; KPI
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#5E5570]">
-                    Acquisition, SEO &amp; GEO (moteurs IA), contenu, automatisation CRM et
-                    performance reçoivent un score commenté sans données inventées.
+                  <p className="mt-1 text-sm text-[#5E5570]">
+                    Un score clair par domaine pour savoir où concentrer vos efforts.
                   </p>
-                  <div className="mt-4 flex flex-wrap gap-4 border-t border-[#D9DCEB] pt-3 text-xs text-[#5E5570]">
+                  <div className="mt-3 flex flex-wrap gap-4 border-t border-[#D9DCEB] pt-3 text-xs text-[#5E5570]">
                     <span className="inline-flex items-center gap-1.5">
                       <Search className="h-3.5 w-3.5 text-[#8270D8]" />
                       Google &amp; GEO
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <Workflow className="h-3.5 w-3.5 text-[#8270D8]" />
-                      CRM &amp; KPI recommandés
+                      KPI recommandés
                     </span>
                   </div>
                 </div>
 
-                <div className="rounded-[18px] border border-[#D9DCEB] bg-[#E8E2F5]/35 p-6">
-                  <div className="flex items-center gap-2.5 text-[#5B48B6]">
+                <div className="rounded-[18px] border border-[#D9DCEB] bg-[#E8E2F5]/35 p-5">
+                  <div className="flex items-center gap-2 text-[#5B48B6]">
                     <CalendarDays className="h-4 w-4" />
                     <span className="text-xs font-semibold">Growth Planner 30 jours</span>
                   </div>
-                  <h3 className="mt-3 text-lg font-bold text-[#30283E]">
-                    Priorités de la semaine et suivi concret
+                  <h3 className="mt-2.5 text-base font-bold text-[#30283E]">
+                    Vos 3 priorités de la semaine
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#5E5570]">
-                    Retrouvez vos trois priorités immédiates et cochez vos actions sur 4 semaines
-                    avec durées estimées et indicateurs associés.
+                  <p className="mt-1 text-sm text-[#5E5570]">
+                    Checklist hebdomadaire avec durées estimées et suivi visuel.
                   </p>
                 </div>
 
-                <div className="rounded-[18px] border border-[#D9DCEB] bg-white p-6">
-                  <div className="flex items-center gap-2.5 text-[#5B48B6]">
+                <div className="rounded-[18px] border border-[#D9DCEB] bg-white p-5">
+                  <div className="flex items-center gap-2 text-[#5B48B6]">
                     <Bot className="h-4 w-4" />
                     <span className="text-xs font-semibold">Assistant IA contextualisé</span>
                   </div>
-                  <h3 className="mt-3 text-lg font-bold text-[#30283E]">
-                    Un copilote qui connaît votre diagnostic
+                  <h3 className="mt-2.5 text-base font-bold text-[#30283E]">
+                    Messages LinkedIn, e-mails &amp; pages
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#5E5570]">
-                    Rédigez vos messages LinkedIn, e-mails B2B et priorisez vos actions sans
-                    repartir de zéro.
+                  <p className="mt-1 text-sm text-[#5E5570]">
+                    Générez des livrables prêts à envoyer, calibrés sur votre secteur.
                   </p>
                 </div>
 
-                <div className="rounded-[18px] border border-[#D9DCEB] bg-[#F7F5FA]/60 p-6">
-                  <div className="flex items-center gap-2.5 text-[#5B48B6]">
+                <div className="rounded-[18px] border border-[#D9DCEB] bg-[#F7F5FA]/60 p-5">
+                  <div className="flex items-center gap-2 text-[#5B48B6]">
                     <Download className="h-4 w-4" />
-                    <span className="text-xs font-semibold">Restitution &amp; approche hybride</span>
+                    <span className="text-xs font-semibold">Export PDF &amp; relais Paris 16e</span>
                   </div>
-                  <h3 className="mt-3 text-lg font-bold text-[#30283E]">
-                    Export PDF &amp; relais expert humain
+                  <h3 className="mt-2.5 text-base font-bold text-[#30283E]">
+                    Rapport partageable &amp; conseil humain
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#5E5570]">
-                    Téléchargez votre rapport PDF et sollicitez un accompagnement humain dès que
-                    vous souhaitez accélérer la mise en œuvre.
+                  <p className="mt-1 text-sm text-[#5E5570]">
+                    Partagez votre synthèse en PDF ou sollicitez nos consultants.
                   </p>
                 </div>
               </div>
@@ -730,130 +1087,92 @@ export function LandingSection({
         />
       )}
 
-      {/* PAGE 6 : DIAGNOSTIC IA */}
+      {/* PAGE 6 : DIAGNOSTIC IA EXPRESS & ATTRACTIF */}
       {activePage === 'diagnostic' && (
-        <section id="diagnostic" className="bg-white py-10 lg:py-16">
+        <section id="diagnostic" className="bg-[#F7F5FA] py-8 lg:py-14">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-              <div className="lg:col-span-4 space-y-6">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10 lg:items-start">
+              <div className="lg:col-span-4 space-y-5">
                 <div>
-                  <p className="text-xs font-semibold text-[#5B48B6]">Diagnostic IA gratuit</p>
+                  <p className="text-xs font-semibold text-[#5B48B6]">
+                    Diagnostic gratuit · 30 secondes
+                  </p>
                   <h1 className="mt-2 font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-[#30283E] text-balance">
-                    Obtenez votre diagnostic marketing personnalisé
+                    Découvrez votre potentiel de croissance
                   </h1>
-                  <p className="mt-3 text-sm leading-relaxed text-[#5E5570]">
-                    Complétez les deux étapes ci-contre. Les champs facultatifs affinent votre plan
-                    sans jamais bloquer l’analyse.
+                  <p className="mt-2.5 text-sm text-[#5E5570]">
+                    Répondez en 2 clics par étape pour débloquer votre feuille de route sur mesure.
                   </p>
                 </div>
 
-                <div className="space-y-3 border-t border-[#D9DCEB] pt-5 text-sm text-[#30283E]">
-                  <div className="flex items-start gap-2.5">
-                    <Target className="mt-0.5 h-4 w-4 shrink-0 text-[#8270D8]" />
-                    <span>Score de maturité sur 100 et évaluation de 5 domaines</span>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <Compass className="mt-0.5 h-4 w-4 shrink-0 text-[#8270D8]" />
-                    <span>3 recommandations prioritaires et plan d’action 30 jours</span>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <BarChart3 className="mt-0.5 h-4 w-4 shrink-0 text-[#8270D8]" />
-                    <span>Assistant IA contextualisé et export PDF inclus</span>
+                <div className="rounded-[18px] border border-[#D9DCEB] bg-white p-5 space-y-3.5 shadow-2xs">
+                  <p className="text-xs font-semibold text-[#5B48B6]">Inclus immédiatement :</p>
+                  <div className="space-y-2.5 text-sm text-[#30283E]">
+                    <div className="flex items-center gap-2.5">
+                      <Target className="h-4 w-4 shrink-0 text-[#8270D8]" />
+                      <span>Score de maturité / 100</span>
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                      <Compass className="h-4 w-4 shrink-0 text-[#8270D8]" />
+                      <span>Plan d’action concret sur 30 jours</span>
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                      <BarChart3 className="h-4 w-4 shrink-0 text-[#8270D8]" />
+                      <span>Assistant IA &amp; rapport PDF</span>
+                    </div>
                   </div>
                 </div>
               </div>
 
               <div className="lg:col-span-8">
-                <div className="rounded-[20px] border border-[#D9DCEB] bg-[#F7F5FA]/75 p-6 sm:p-8 shadow-(--shadow-soft)">
-                  {/* Barre de progression */}
-                  <div className="border-b border-[#D9DCEB] pb-5">
+                <div className="rounded-[20px] border border-[#D9DCEB] bg-white p-6 sm:p-8 shadow-(--shadow-soft)">
+                  {/* Barre de progression claire */}
+                  <div className="border-b border-[#D9DCEB] pb-4">
                     <div className="flex items-center justify-between text-xs font-semibold">
-                      <span className="text-[#30283E]">
-                        Étape {step} sur 2 <span aria-hidden="true">·</span>{' '}
-                        {step === 1 ? 'Profil de l’entreprise' : 'Situation marketing'}
-                      </span>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          disabled={isGenerating}
+                          onClick={() => {
+                            setValidationError(null);
+                            setStep(1);
+                          }}
+                          className={`transition-colors ${
+                            step === 1 ? 'text-[#5B48B6]' : 'text-[#5E5570] hover:text-[#30283E]'
+                          }`}
+                        >
+                          1. Votre entreprise
+                        </button>
+                        <span aria-hidden="true" className="text-[#D9DCEB]">
+                          ·
+                        </span>
+                        <button
+                          type="button"
+                          disabled={isGenerating}
+                          onClick={handleGoToStep2}
+                          className={`transition-colors ${
+                            step === 2 ? 'text-[#5B48B6]' : 'text-[#5E5570] hover:text-[#30283E]'
+                          }`}
+                        >
+                          2. Vos objectifs
+                        </button>
+                      </div>
                       <span className="font-mono text-[#5B48B6] tabular-nums">
                         {step === 1 ? '50 %' : '100 %'}
                       </span>
                     </div>
-                    <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[#E8E2F5]">
+                    <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E8E2F5]">
                       <div
                         className="h-full rounded-full bg-gradient-to-r from-[#B7A9E8] to-[#8270D8] transition-all duration-300"
                         style={{ width: step === 1 ? '50%' : '100%' }}
                       />
                     </div>
-                    <div className="mt-3 flex items-center gap-4 text-xs">
-                      <button
-                        type="button"
-                        disabled={isGenerating}
-                        onClick={() => {
-                          setValidationError(null);
-                          setStep(1);
-                        }}
-                        className={`font-semibold transition-colors ${
-                          step === 1 ? 'text-[#5B48B6]' : 'text-[#5E5570] hover:text-[#30283E]'
-                        }`}
-                      >
-                        1. Entreprise
-                      </button>
-                      <span aria-hidden="true" className="text-[#D9DCEB]">
-                        /
-                      </span>
-                      <button
-                        type="button"
-                        disabled={isGenerating}
-                        onClick={handleGoToStep2}
-                        className={`font-semibold transition-colors ${
-                          step === 2 ? 'text-[#5B48B6]' : 'text-[#5E5570] hover:text-[#30283E]'
-                        }`}
-                      >
-                        2. Situation marketing
-                      </button>
-                    </div>
                   </div>
 
-                  <form onSubmit={handleSubmit} className="mt-6 space-y-6">
+                  <form onSubmit={handleSubmit} className="mt-6 space-y-5">
                     {step === 1 ? (
                       <>
-                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                          <div>
-                            <label
-                              htmlFor="company-name"
-                              className="block text-sm font-semibold text-[#30283E]"
-                            >
-                              Nom de l’entreprise{' '}
-                              <span className="font-normal text-[#5E5570]">(facultatif)</span>
-                            </label>
-                            <input
-                              id="company-name"
-                              type="text"
-                              value={companyName}
-                              onChange={(e) => setCompanyName(e.target.value)}
-                              placeholder="Ex. : Atelier Lumière"
-                              className="gp-input mt-2 w-full px-4 py-2.5 text-sm placeholder:text-[#5E5570]/50"
-                            />
-                          </div>
-
-                          <div>
-                            <label
-                              htmlFor="company-website"
-                              className="block text-sm font-semibold text-[#30283E]"
-                            >
-                              Site internet{' '}
-                              <span className="font-normal text-[#5E5570]">(facultatif)</span>
-                            </label>
-                            <input
-                              id="company-website"
-                              type="text"
-                              value={website}
-                              onChange={(e) => setWebsite(e.target.value)}
-                              placeholder="https://www.votre-entreprise.fr"
-                              className="gp-input mt-2 w-full px-4 py-2.5 text-sm placeholder:text-[#5E5570]/50"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                           <div>
                             <label
                               htmlFor="sector-select"
@@ -865,7 +1184,7 @@ export function LandingSection({
                               id="sector-select"
                               value={sector}
                               onChange={(e) => setSector(e.target.value)}
-                              className="gp-input mt-2 w-full px-4 py-2.5 text-sm"
+                              className="gp-input mt-1.5 w-full px-3.5 py-2.5 text-sm"
                             >
                               {SECTORS.map((item) => (
                                 <option key={item} value={item}>
@@ -880,13 +1199,13 @@ export function LandingSection({
                               htmlFor="client-type-select"
                               className="block text-sm font-semibold text-[#30283E]"
                             >
-                              Type de clientèle
+                              Clientèle visée
                             </label>
                             <select
                               id="client-type-select"
                               value={clientType}
                               onChange={(e) => setClientType(e.target.value)}
-                              className="gp-input mt-2 w-full px-4 py-2.5 text-sm"
+                              className="gp-input mt-1.5 w-full px-3.5 py-2.5 text-sm"
                             >
                               {CLIENT_TYPES.map((item) => (
                                 <option key={item} value={item}>
@@ -904,7 +1223,7 @@ export function LandingSection({
                           <div
                             role="radiogroup"
                             aria-label="Taille de l'entreprise"
-                            className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3"
+                            className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3"
                           >
                             {COMPANY_SIZES.map((size) => {
                               const selected = companySize === size;
@@ -913,10 +1232,10 @@ export function LandingSection({
                                   key={size}
                                   type="button"
                                   onClick={() => setCompanySize(size)}
-                                  className={`flex items-center justify-between rounded-[12px] border px-3.5 py-2.5 text-left text-sm transition-colors min-h-[44px] ${
+                                  className={`flex items-center justify-between rounded-[12px] border px-3.5 py-2.5 text-left text-xs sm:text-sm transition-colors min-h-[42px] ${
                                     selected
                                       ? 'border-[#8270D8] bg-[#8270D8] font-semibold text-white'
-                                      : 'border-[#D9DCEB] bg-white text-[#30283E] hover:border-[#B7A9E8] hover:bg-[#E8E2F5]/40'
+                                      : 'border-[#D9DCEB] bg-[#F7F5FA]/60 text-[#30283E] hover:border-[#B7A9E8] hover:bg-[#E8E2F5]/40'
                                   }`}
                                 >
                                   <span className="truncate">{size}</span>
@@ -924,6 +1243,42 @@ export function LandingSection({
                                 </button>
                               );
                             })}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-4 border-t border-[#D9DCEB]/80 pt-4 sm:grid-cols-2">
+                          <div>
+                            <label
+                              htmlFor="company-name"
+                              className="block text-xs font-semibold text-[#5E5570]"
+                            >
+                              Entreprise (facultatif)
+                            </label>
+                            <input
+                              id="company-name"
+                              type="text"
+                              value={companyName}
+                              onChange={(e) => setCompanyName(e.target.value)}
+                              placeholder="Ex. : Atelier Lumière"
+                              className="gp-input mt-1.5 w-full px-3.5 py-2 text-sm placeholder:text-[#5E5570]/50"
+                            />
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor="company-website"
+                              className="block text-xs font-semibold text-[#5E5570]"
+                            >
+                              Site web (facultatif)
+                            </label>
+                            <input
+                              id="company-website"
+                              type="text"
+                              value={website}
+                              onChange={(e) => setWebsite(e.target.value)}
+                              placeholder="https://votre-site.fr"
+                              className="gp-input mt-1.5 w-full px-3.5 py-2 text-sm placeholder:text-[#5E5570]/50"
+                            />
                           </div>
                         </div>
 
@@ -937,36 +1292,140 @@ export function LandingSection({
                           </div>
                         )}
 
-                        <div className="flex items-center justify-end pt-2">
+                        <div className="flex items-center justify-end pt-1">
                           <button
                             type="button"
                             onClick={handleGoToStep2}
                             className="inline-flex items-center justify-center gap-2 rounded-[12px] bg-[#8270D8] px-6 py-3 text-sm font-semibold text-white hover:bg-[#6E5BC7] transition-colors"
                           >
-                            <span>Continuer vers la situation marketing</span>
+                            <span>Étape suivante</span>
                             <ArrowRight className="h-4 w-4" />
                           </button>
                         </div>
                       </>
                     ) : (
                       <>
-                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor="primary-goal"
+                            className="block text-sm font-semibold text-[#30283E]"
+                          >
+                            Votre priorité numéro 1
+                          </label>
+                          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                            {GOAL_SUGGESTIONS.map((item) => {
+                              const picked = primaryGoal === item.full;
+                              return (
+                                <button
+                                  key={item.short}
+                                  type="button"
+                                  disabled={isGenerating}
+                                  onClick={() => setPrimaryGoal(item.full)}
+                                  className={`rounded-[12px] border px-3 py-2.5 text-left text-xs font-medium transition-colors ${
+                                    picked
+                                      ? 'border-[#8270D8] bg-[#E8E2F5] font-semibold text-[#5B48B6]'
+                                      : 'border-[#D9DCEB] bg-[#F7F5FA]/60 text-[#30283E] hover:border-[#B7A9E8]'
+                                  }`}
+                                >
+                                  {item.short}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <input
+                            id="primary-goal"
+                            type="text"
+                            required
+                            disabled={isGenerating}
+                            value={primaryGoal}
+                            onChange={(e) => setPrimaryGoal(e.target.value)}
+                            placeholder="Ou précisez votre objectif…"
+                            className="gp-input mt-2 w-full px-3.5 py-2.5 text-sm placeholder:text-[#5E5570]/50 disabled:bg-[#F7F5FA]"
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="main-challenge"
+                            className="block text-sm font-semibold text-[#30283E]"
+                          >
+                            Frein principal aujourd’hui
+                          </label>
+                          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                            {CHALLENGE_SUGGESTIONS.map((item) => {
+                              const picked = mainChallenge === item.full;
+                              return (
+                                <button
+                                  key={item.short}
+                                  type="button"
+                                  disabled={isGenerating}
+                                  onClick={() => setMainChallenge(item.full)}
+                                  className={`rounded-[12px] border px-3 py-2.5 text-left text-xs font-medium transition-colors ${
+                                    picked
+                                      ? 'border-[#8270D8] bg-[#E8E2F5] font-semibold text-[#5B48B6]'
+                                      : 'border-[#D9DCEB] bg-[#F7F5FA]/60 text-[#30283E] hover:border-[#B7A9E8]'
+                                  }`}
+                                >
+                                  {item.short}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <textarea
+                            id="main-challenge"
+                            rows={2}
+                            required
+                            disabled={isGenerating}
+                            value={mainChallenge}
+                            onChange={(e) => setMainChallenge(e.target.value)}
+                            placeholder="Ou décrivez en une phrase votre blocage…"
+                            className="gp-input mt-2 w-full px-3.5 py-2 text-sm placeholder:text-[#5E5570]/50 disabled:bg-[#F7F5FA]"
+                          />
+                        </div>
+
+                        <div>
+                          <span className="block text-sm font-semibold text-[#30283E]">
+                            Canaux déjà actifs
+                          </span>
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {CHANNEL_OPTIONS.map((channel) => {
+                              const active = acquisitionChannels.includes(channel);
+                              return (
+                                <button
+                                  key={channel}
+                                  type="button"
+                                  disabled={isGenerating}
+                                  onClick={() => toggleChannel(channel)}
+                                  className={`inline-flex items-center gap-1 rounded-[10px] border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                                    active
+                                      ? 'border-[#8270D8] bg-[#8270D8] text-white'
+                                      : 'border-[#D9DCEB] bg-[#F7F5FA]/60 text-[#30283E] hover:border-[#B7A9E8]'
+                                  }`}
+                                >
+                                  {active && <Check className="h-3 w-3 text-white" />}
+                                  <span>{channel}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-4 border-t border-[#D9DCEB]/80 pt-4 sm:grid-cols-2">
                           <div>
                             <label
                               htmlFor="monthly-budget"
-                              className="block text-sm font-semibold text-[#30283E]"
+                              className="block text-xs font-semibold text-[#5E5570]"
                             >
-                              Budget marketing mensuel{' '}
-                              <span className="font-normal text-[#5E5570]">(facultatif)</span>
+                              Budget mensuel (facultatif)
                             </label>
                             <select
                               id="monthly-budget"
                               disabled={isGenerating}
                               value={monthlyBudget}
                               onChange={(e) => setMonthlyBudget(e.target.value)}
-                              className="gp-input mt-2 w-full px-4 py-2.5 text-sm"
+                              className="gp-input mt-1.5 w-full px-3.5 py-2 text-sm"
                             >
-                              <option value="">Non précisé / À définir</option>
+                              <option value="">À définir</option>
                               {BUDGET_OPTIONS.map((budget) => (
                                 <option key={budget} value={budget}>
                                   {budget}
@@ -978,16 +1437,16 @@ export function LandingSection({
                           <div>
                             <label
                               htmlFor="digital-maturity"
-                              className="block text-sm font-semibold text-[#30283E]"
+                              className="block text-xs font-semibold text-[#5E5570]"
                             >
-                              Niveau de maturité digitale
+                              Maturité digitale
                             </label>
                             <select
                               id="digital-maturity"
                               disabled={isGenerating}
                               value={digitalMaturity}
                               onChange={(e) => setDigitalMaturity(e.target.value)}
-                              className="gp-input mt-2 w-full px-4 py-2.5 text-sm"
+                              className="gp-input mt-1.5 w-full px-3.5 py-2 text-sm"
                             >
                               {DIGITAL_MATURITY_OPTIONS.map((opt) => (
                                 <option key={opt} value={opt}>
@@ -995,98 +1454,6 @@ export function LandingSection({
                                 </option>
                               ))}
                             </select>
-                          </div>
-                        </div>
-
-                        <div>
-                          <span className="block text-sm font-semibold text-[#30283E]">
-                            Canaux d’acquisition utilisés{' '}
-                            <span className="font-normal text-[#5E5570]">(sélection multiple)</span>
-                          </span>
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            {CHANNEL_OPTIONS.map((channel) => {
-                              const active = acquisitionChannels.includes(channel);
-                              return (
-                                <button
-                                  key={channel}
-                                  type="button"
-                                  disabled={isGenerating}
-                                  onClick={() => toggleChannel(channel)}
-                                  className={`inline-flex items-center gap-1.5 rounded-[12px] border px-3 py-2 text-xs font-medium transition-colors ${
-                                    active
-                                      ? 'border-[#8270D8] bg-[#8270D8] text-white'
-                                      : 'border-[#D9DCEB] bg-white text-[#30283E] hover:border-[#B7A9E8] hover:bg-[#E8E2F5]/40'
-                                  }`}
-                                >
-                                  {active && <Check className="h-3.5 w-3.5 text-white" />}
-                                  <span>{channel}</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        <div>
-                          <label
-                            htmlFor="primary-goal"
-                            className="block text-sm font-semibold text-[#30283E]"
-                          >
-                            Objectif commercial prioritaire
-                          </label>
-                          <input
-                            id="primary-goal"
-                            type="text"
-                            required
-                            disabled={isGenerating}
-                            value={primaryGoal}
-                            onChange={(e) => setPrimaryGoal(e.target.value)}
-                            placeholder="Ex. : Doubler notre volume de leads B2B qualifiés sur les 6 prochains mois"
-                            className="gp-input mt-2 w-full px-4 py-2.5 text-sm placeholder:text-[#5E5570]/50 disabled:bg-[#F7F5FA]"
-                          />
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            {GOAL_SUGGESTIONS.map((suggestion) => (
-                              <button
-                                key={suggestion}
-                                type="button"
-                                disabled={isGenerating}
-                                onClick={() => setPrimaryGoal(suggestion)}
-                                className="rounded-[10px] border border-[#D9DCEB] bg-white px-2.5 py-1.5 text-xs text-[#5E5570] hover:border-[#8270D8] hover:text-[#30283E] transition-colors text-left"
-                              >
-                                {suggestion}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div>
-                          <label
-                            htmlFor="main-challenge"
-                            className="block text-sm font-semibold text-[#30283E]"
-                          >
-                            Principale difficulté rencontrée
-                          </label>
-                          <textarea
-                            id="main-challenge"
-                            rows={3}
-                            required
-                            disabled={isGenerating}
-                            value={mainChallenge}
-                            onChange={(e) => setMainChallenge(e.target.value)}
-                            placeholder="Décrivez brièvement ce qui freine aujourd’hui votre acquisition ou votre conversion..."
-                            className="gp-input mt-2 w-full px-4 py-2.5 text-sm placeholder:text-[#5E5570]/50 disabled:bg-[#F7F5FA]"
-                          />
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            {CHALLENGE_SUGGESTIONS.map((suggestion, idx) => (
-                              <button
-                                key={suggestion}
-                                type="button"
-                                disabled={isGenerating}
-                                onClick={() => setMainChallenge(suggestion)}
-                                className="rounded-[10px] border border-[#D9DCEB] bg-white px-2.5 py-1.5 text-xs text-[#5E5570] hover:border-[#8270D8] hover:text-[#30283E] transition-colors text-left"
-                              >
-                                Exemple {idx + 1} : {suggestion.slice(0, 56)}…
-                              </button>
-                            ))}
                           </div>
                         </div>
 
@@ -1103,17 +1470,15 @@ export function LandingSection({
                         {isGenerating && (
                           <div
                             aria-live="polite"
-                            className="rounded-[16px] border border-[#B7A9E8] bg-white p-5 flex items-center gap-4 shadow-xs"
+                            className="rounded-[16px] border border-[#B7A9E8] bg-[#F7F5FA] p-4 flex items-center gap-4"
                           >
                             <OrbitLoader size="md" />
                             <div>
                               <p className="text-sm font-semibold text-[#30283E]">
-                                Analyse Gemini en cours pour votre entreprise…
+                                Préparation de votre plan 30 jours…
                               </p>
-                              <p className="mt-1 text-xs leading-relaxed text-[#5E5570]">
-                                Évaluation de vos cinq domaines clés, formulation de trois
-                                recommandations personnalisées et construction de votre plan 30
-                                jours.
+                              <p className="mt-0.5 text-xs text-[#5E5570]">
+                                Calcul du score sur 100 et priorisation de vos actions.
                               </p>
                             </div>
                           </div>
@@ -1127,10 +1492,10 @@ export function LandingSection({
                               setValidationError(null);
                               setStep(1);
                             }}
-                            className="inline-flex items-center justify-center gap-2 rounded-[12px] border border-[#D9DCEB] bg-white px-4 py-3 text-sm font-medium text-[#30283E] hover:bg-[#E8E2F5]/50 disabled:opacity-60 transition-colors"
+                            className="inline-flex items-center justify-center gap-2 rounded-[12px] border border-[#D9DCEB] bg-white px-4 py-2.5 text-sm font-medium text-[#30283E] hover:bg-[#E8E2F5]/50 disabled:opacity-60 transition-colors"
                           >
                             <ArrowLeft className="h-4 w-4" />
-                            <span>Étape précédente</span>
+                            <span>Retour</span>
                           </button>
 
                           <button
@@ -1139,7 +1504,7 @@ export function LandingSection({
                             className="inline-flex items-center justify-center gap-2 rounded-[12px] bg-[#8270D8] px-6 py-3.5 text-sm font-semibold text-white shadow-xs hover:bg-[#6E5BC7] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
                           >
                             <span>
-                              {isGenerating ? 'Analyse en cours…' : 'Générer mon diagnostic'}
+                              {isGenerating ? 'Analyse en cours…' : 'Découvrir mon diagnostic gratuit'}
                             </span>
                             {!isGenerating && <ArrowRight className="h-4 w-4" />}
                           </button>

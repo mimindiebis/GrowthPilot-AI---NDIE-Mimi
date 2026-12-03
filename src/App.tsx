@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { APIProvider } from '@vis.gl/react-google-maps';
-import { ShoppingBag } from 'lucide-react';
+import { PhoneCall, ShoppingBag, X } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { LandingSection } from './components/LandingSection';
 import { WorkspaceView } from './components/WorkspaceView';
@@ -15,6 +15,7 @@ import { AccompanimentModal } from './components/AccompanimentModal';
 import type { AccompanimentModalMode } from './components/AccompanimentModal';
 import { ServiceDetailModal } from './components/ServiceDetailModal';
 import { ExpertModal } from './components/ExpertModal';
+import { CallbackPopupModal } from './components/CallbackPopupModal';
 import { LegalModal } from './components/LegalModal';
 import type { LegalDocType } from './components/LegalModal';
 import { BrandLogo } from './components/BrandMark';
@@ -94,6 +95,26 @@ export default function App() {
     type: 'services',
   });
 
+  // Pop-up découverte après 1 minute de navigation + toast si fermé par la croix
+  const [callbackDelayElapsed, setCallbackDelayElapsed] = useState(false);
+  const [callbackModalOpen, setCallbackModalOpen] = useState(false);
+  const [callbackSubmitted, setCallbackSubmitted] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.sessionStorage.getItem('gp_callback_popup_submitted') === '1';
+  });
+  const [callbackDismissed, setCallbackDismissed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.sessionStorage.getItem('gp_callback_popup_dismissed') === '1';
+  });
+  const [callbackToastVisible, setCallbackToastVisible] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.sessionStorage.getItem('gp_callback_popup_dismissed') === '1' &&
+      window.sessionStorage.getItem('gp_callback_popup_submitted') !== '1' &&
+      window.sessionStorage.getItem('gp_callback_toast_hidden') !== '1'
+    );
+  });
+
   const refreshCatalog = useCallback(async () => {
     try {
       const res = await fetch('/api/catalog');
@@ -117,6 +138,71 @@ export default function App() {
     };
     window.addEventListener('gmp-quota-exceeded', handleQuotaExceeded);
     return () => window.removeEventListener('gmp-quota-exceeded', handleQuotaExceeded);
+  }, []);
+
+  useEffect(() => {
+    if (callbackSubmitted || callbackDismissed) return;
+    const timer = window.setTimeout(() => {
+      setCallbackDelayElapsed(true);
+    }, 60_000);
+    return () => window.clearTimeout(timer);
+  }, [callbackSubmitted, callbackDismissed]);
+
+  useEffect(() => {
+    if (!callbackDelayElapsed || callbackSubmitted || callbackDismissed || callbackModalOpen) {
+      return;
+    }
+    const hasBlockingModal =
+      expertModalOpen || accompanimentModalOpen || Boolean(inspectedService) || Boolean(legalDoc);
+    if (activePage === 'admin' || hasBlockingModal) {
+      return;
+    }
+    setCallbackModalOpen(true);
+  }, [
+    callbackDelayElapsed,
+    callbackSubmitted,
+    callbackDismissed,
+    callbackModalOpen,
+    expertModalOpen,
+    accompanimentModalOpen,
+    inspectedService,
+    legalDoc,
+    activePage,
+  ]);
+
+  const handleDismissCallbackToToast = useCallback(() => {
+    setCallbackModalOpen(false);
+    if (callbackSubmitted) {
+      return;
+    }
+    setCallbackDismissed(true);
+    setCallbackToastVisible(true);
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.setItem('gp_callback_popup_dismissed', '1');
+      window.sessionStorage.removeItem('gp_callback_toast_hidden');
+    }
+  }, [callbackSubmitted]);
+
+  const handleReopenCallbackFromToast = useCallback(() => {
+    setCallbackToastVisible(false);
+    setCallbackModalOpen(true);
+  }, []);
+
+  const handleHideCallbackToast = useCallback(() => {
+    setCallbackToastVisible(false);
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.setItem('gp_callback_toast_hidden', '1');
+    }
+  }, []);
+
+  const handleCallbackSubmitted = useCallback(() => {
+    setCallbackSubmitted(true);
+    setCallbackToastVisible(false);
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.setItem('gp_callback_popup_submitted', '1');
+      window.sessionStorage.removeItem('gp_callback_popup_dismissed');
+      window.sessionStorage.removeItem('gp_callback_toast_hidden');
+    }
   }, []);
 
   useEffect(() => {
@@ -373,6 +459,44 @@ export default function App() {
         )}
       </main>
 
+      {/* Toast persistant si le visiteur ferme le pop-up de rappel par la croix */}
+      {callbackToastVisible && !callbackModalOpen && activePage !== 'admin' && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`fixed left-4 sm:left-5 z-40 flex items-center gap-2 rounded-[16px] border border-[#B7A9E8] bg-white p-1.5 pr-2 shadow-lg animate-fade-in-soft max-w-[calc(100vw-2rem)] sm:max-w-sm ${
+            workspace.selectedServiceIds.length > 0 ? 'bottom-20 sm:bottom-5' : 'bottom-5'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={handleReopenCallbackFromToast}
+            className="flex items-center gap-3 rounded-[12px] px-2.5 py-2 text-left hover:bg-[#F7F5FA] transition-colors min-w-0"
+          >
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#E8E2F5] text-[#5B48B6]">
+              <PhoneCall className="h-4 w-4" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-xs font-bold text-[#30283E] truncate">
+                Envie d’en savoir plus ?
+              </span>
+              <span className="block text-[11px] font-medium text-[#5B48B6] truncate">
+                Être recontacté par nos équipes
+              </span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleHideCallbackToast}
+            aria-label="Masquer le rappel de contact"
+            className="rounded-[10px] p-1.5 text-[#5E5570] hover:bg-[#E8E2F5]/60 hover:text-[#30283E] transition-colors shrink-0"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* Bouton flottant « Mon accompagnement » lorsqu'au moins 1 prestation est sélectionnée */}
       {workspace.selectedServiceIds.length > 0 && activePage !== 'admin' && (
         <button
@@ -567,6 +691,13 @@ export default function App() {
       <ExpertModal
         isOpen={expertModalOpen}
         onClose={() => setExpertModalOpen(false)}
+        diagnosticContext={workspace.lastDiagnostic}
+      />
+
+      <CallbackPopupModal
+        isOpen={callbackModalOpen}
+        onDismissToToast={handleDismissCallbackToToast}
+        onSubmitted={handleCallbackSubmitted}
         diagnosticContext={workspace.lastDiagnostic}
       />
 
